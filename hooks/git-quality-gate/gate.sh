@@ -149,8 +149,24 @@ if scoped '*.py' 'pyproject.toml'; then
     else run ruff check .; fi                                  # push: whole tree (full gate)
   else miss ruff; fi
   if [ "$mode" = push ]; then
-    if have pyright; then run pyright; else miss pyright; fi
-    if have pytest; then run_tests pytest -q
+    # Linked worktree: gitignored venv/ and .env are NOT checked out, so pyright invents type errors (no deps)
+    # and pytest dies at collection (Settings()) — a gate that lies. Resolve the venv from the MAIN worktree
+    # (git common dir). .env is a secret: never copied/loaded here, only reported.
+    _pyx=(); _wtvenv=""
+    _main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")"
+    if [ -n "$_main" ] && [ "$_main" != "$root" ]; then
+      for _v in venv .venv; do
+        if [ ! -x "$root/$_v/bin/python" ] && [ -x "$_main/$_v/bin/python" ]; then
+          export PATH="$_main/$_v/bin:$PATH"; _pyx=(--pythonpath "$_main/$_v/bin/python"); _wtvenv=1
+          echo "git-quality-gate: linked worktree - using venv from $_main/$_v" >&2; break
+        fi
+      done
+      [ ! -f "$root/.env" ] && [ -f "$_main/.env" ] && \
+        echo "git-quality-gate: linked worktree has no .env (main has) - tests needing it may fail at collection; push from the main tree or copy .env yourself" >&2
+    fi
+    if have pyright; then run pyright ${_pyx[@]+"${_pyx[@]}"}; else miss pyright; fi
+    if [ -n "$_wtvenv" ]; then run_tests python -m pytest -q       # `python -m` puts THIS tree first on sys.path (not main's editable install)
+    elif have pytest; then run_tests pytest -q
     elif have python3 && python3 -c 'import pytest' 2>/dev/null; then run_tests python3 -m pytest -q
     else miss pytest; fi
   fi
