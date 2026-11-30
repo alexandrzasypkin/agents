@@ -483,7 +483,9 @@ vocabulary lingered across projects). At session start, in the same one-shot spi
 HEAD: `git -C ~/.agents log --oneline <lock>..HEAD -- rules skills agents hooks`. Non-empty → surface
 "N library files changed since bootstrap: […]; refresh?" and reconcile each file the project HAS via the
 3-way merge above. An explicit user request does the same. Agents do NOT auto-refresh — this standing
-instruction is what makes them check.
+instruction is what makes them check. **Mechanized:** `scripts/drift-check.sh <project>` runs this
+lock↔HEAD diff AND flags base rules the project lost + base hooks left unwired (it caught
+`untrusted-content` + `no-git-add-all` in a live project); non-empty → exit 1 → refresh.
 
 **The wiring check.** Conformance is not only content up-to-date — it is every agent-loaded artifact
 **wired** and every reference **valid**. A file diff never surfaces this: an artifact present but
@@ -494,7 +496,9 @@ every rule is reachable from an agent / the pointer / another rule / its descrip
 invocable, every hook's project-config is seeded (the wired-but-empty guard is one case of this) — and no
 pointer targets a deleted file.
 Present-but-unwired is dead; dangling is broken; both are conformance defects, fixed by wiring the orphan
-in or removing the dead reference.
+in or removing the dead reference. **Mechanized:** `scripts/conformance-check.py` checks both directions
+on the library; `scripts/selfcheck.sh` runs it + `scripts/guard-tests.sh` (guard pos/neg + 4-format
+parity) at the library's own pre-commit and in CI (`.github/workflows/canon-checks.yml`).
 
 **The `AGENTS.md` self-reconcile.** Everything above 3-way-merges from the library because it is a *copy*.
 The project's own `AGENTS.md` (pointer / self-config / behavioral seed) is the exception — it was written

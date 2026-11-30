@@ -1,0 +1,19 @@
+# Lands as ~/.agents/.github/workflows/canon-checks.yml — the committed, travels-with-repo half of the
+# gate (CI binds any actor, unlike the local .git/hooks pre-commit). Mirrors scripts/selfcheck.sh.
+name: canon-checks
+on: [push, pull_request]
+jobs:
+  selfcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: shellcheck hook + script shells
+        run: shellcheck hooks/*/*.sh scripts/*.sh
+      - name: conformance + guard tests
+        run: bash scripts/selfcheck.sh
