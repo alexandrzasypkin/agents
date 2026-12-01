@@ -16,7 +16,10 @@ or a shell command (`rm`/`mv`/`>`/`tee`/`sed -i`/`cp … ~/.agents`, etc.). A pr
 
 ## Install — GLOBAL (not per-project)
 - **Claude** → merge `claude.json` into `~/.claude/settings.json` (`hooks.PreToolUse`).
-- **Codex** → merge `codex.toml` into `~/.codex/config.toml`.
+- **Codex** → merge `codex.toml` into `~/.codex/config.toml`. It calls `guard.sh --deny`: codex
+  AUTO-PROCEEDS on an "ask" verdict in `codex exec` (measured), so it hard-blocks like kimi/opencode.
+  Codex pins hooks by trust-hash — run codex once interactively to **re-trust** after install/change, or
+  `codex exec` skips the hook (the "installed ≠ firing" class — verify firing, not just install).
 - **opencode** → copy `opencode.ts` to `~/.config/opencode/plugin/baseline-guard.ts`
   (opencode has no native "ask" from a plugin, so there it hard-blocks; disable the plugin to
   edit the baseline).

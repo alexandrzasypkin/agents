@@ -1,8 +1,14 @@
 # Merge into the GLOBAL ~/.codex/config.toml (not a project file).
+# `--deny` (hard block, exit 2): codex honors a hook's exit 2, but a plain "ask" verdict
+# AUTO-PROCEEDS in `codex exec` / autonomous runs (no one to ask) — MEASURED 2026-12-01: codex
+# wrote to ~/.agents while the hook ran in "ask" mode. So, like kimi/opencode, codex hard-blocks;
+# a baseline change is landed from the owner's canon (claude) session, not a codex session.
+# NOTE: codex pins hooks by a trust-hash — after installing/changing this command, run codex once
+# interactively and approve the hook, or `codex exec` SKIPS it (an untrusted hook does not run).
 [[hooks.PreToolUse]]
 matcher = "apply_patch|Bash"
 
 [[hooks.PreToolUse.hooks]]
 type = "command"
-command = 'bash "$HOME/.agents/hooks/baseline-guard/guard.sh"'
+command = 'bash "$HOME/.agents/hooks/baseline-guard/guard.sh" --deny'
 statusMessage = "baseline-guard"
