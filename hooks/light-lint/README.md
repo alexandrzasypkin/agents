@@ -13,7 +13,7 @@ skipped (it is a convenience; the git-gate is the real gate).
   COMMITTED file (git-pinned; `settings.local.json` is gitignored, personal `permissions` only).
 - **Codex** → merge `codex.toml` into `./.codex/config.toml` (parses the `apply_patch` patch
   for changed files). Verify the `matcher` tool name for your codex version.
-- **opencode** → copy `opencode.ts` to `./.opencode/plugin/light-lint.ts`.
+- **opencode** → copy `opencode.ts` to `./.opencode/plugins/light-lint.ts` AND register it in `opencode.json` `"plugins": ["./.opencode/plugins/light-lint.ts"]` (opencode 2.x; an unlisted file is not loaded).
 
 `lint.sh` is the shared linter (path + codex-patch parsing); the per-agent files wire it in.
 

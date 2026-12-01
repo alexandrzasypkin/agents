@@ -40,7 +40,7 @@ that path's decision to `"deny"` in `guard.sh` — default is `"ask"`.
 - **Claude** → merge `claude.json` into `./.claude/settings.json` (`hooks.PreToolUse`, matcher `Write|Edit`).
 - **Codex** → merge `codex.toml` into `./.codex/config.toml`. If your codex version honours only
   `"deny"`, the `"ask"` this guard returns is ignored and it degrades to advisory — verify per version.
-- **opencode** → copy `opencode.ts` to `./.opencode/plugin/boundary-guard.ts`. opencode can only block
+- **opencode** → copy `opencode.ts` to `./.opencode/plugins/boundary-guard.ts` AND register it in `opencode.json` `"plugins": ["./.opencode/plugins/boundary-guard.ts"]` (opencode 2.x; an unlisted file is not loaded). opencode can only block
   by throwing (no "ask"), so there it is **advisory** (warns, does not block); it reads the same
   `patterns.conf` from the project root.
 

@@ -1,16 +1,23 @@
-// opencode light-lint plugin. Install into ./.opencode/plugin/light-lint.ts
-// Non-blocking: lints the just-edited file by extension, never throws.
-import type { Plugin } from "@opencode-ai/plugin"
+// light-lint: non-blocking — lints the just-edited file by extension, never throws. (2.x ctx has no `$`; uses spawnSync.)
+// opencode 2.x plugin (measured vs opencode 2.3.0). Install: copy to ./.opencode/plugins/light-lint.ts AND register it in the
+// project's opencode.json  ->  "plugins": ["./.opencode/plugins/light-lint.ts"]  (an unlisted file is NOT loaded).
+// 2.x shape: default export { id, setup(ctx) }; hook via ctx.tool.hook("execute.before"|"execute.after", fn);
+// event = {tool, input} (edit/write: input.path; patch: input.patchText; shell: input.command); THROW blocks.
+import { spawnSync } from "node:child_process"
 
-export const LightLint: Plugin = async ({ $ }) => ({
-  "tool.execute.after": async (input, output) => {
-    if (!["edit", "write"].includes(input.tool)) return
-    const a = (output && (output as { args?: Record<string, unknown> }).args) || {}
-    const p = (a.filePath || a.path) as string | undefined
-    if (typeof p !== "string" || !p) return
-    if (p.endsWith(".py")) await $`ruff check ${p}`.quiet().nothrow()
-    else if (/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(p)) await $`npx --no-install eslint ${p}`.quiet().nothrow()
-    else if (p.endsWith(".sh")) await $`shellcheck ${p}`.quiet().nothrow()
-    else if (/\.(pl|pm)$/.test(p)) await $`perl -c ${p}`.quiet().nothrow()
+const run = (cmd: string, args: string[]) => { try { spawnSync(cmd, args, { stdio: "ignore", timeout: 60000 }) } catch {} }
+
+export default {
+  id: "light-lint",
+  async setup(ctx: any) {
+    await ctx.tool.hook("execute.after", async (event: any) => {
+      if (!["edit", "write"].includes(event.tool)) return
+      const p = event.input?.path
+      if (typeof p !== "string" || !p) return
+      if (p.endsWith(".py")) run("ruff", ["check", p])
+      else if (/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(p)) run("npx", ["--no-install", "eslint", p])
+      else if (p.endsWith(".sh")) run("shellcheck", [p])
+      else if (/\.(pl|pm)$/.test(p)) run("perl", ["-c", p])
+    })
   },
-})
+}

@@ -1,7 +1,9 @@
-// opencode agents-md-guard plugin. Install into ./.opencode/plugin/agents-md-guard.ts
-// Mirrors hooks/agents-md-guard/lessons-cap.sh: cap the AGENTS.md lessons block (in markers), block
-// only an edit that ADDS a bullet while over the cap. No markers -> inert. opencode blocks by throwing.
-import type { Plugin } from "@opencode-ai/plugin"
+// agents-md-guard: cap the AGENTS.md lessons block (in markers), block only an edit that ADDS a bullet while over
+// the cap. Mirrors hooks/agents-md-guard/lessons-cap.sh. No markers -> inert.
+// opencode 2.x plugin (measured vs opencode 2.3.0). Install: copy to ./.opencode/plugins/agents-md-guard.ts AND register it in the
+// project's opencode.json  ->  "plugins": ["./.opencode/plugins/agents-md-guard.ts"]  (an unlisted file is NOT loaded).
+// 2.x shape: default export { id, setup(ctx) }; hook via ctx.tool.hook("execute.before"|"execute.after", fn);
+// event = {tool, input} (edit/write: input.path; patch: input.patchText; shell: input.command); THROW blocks.
 import { readFileSync } from "node:fs"
 import { basename } from "node:path"
 
@@ -19,34 +21,37 @@ function block(text: string): [number, number] | null {
   return [n, m[1] ? parseInt(m[1], 10) : 12]
 }
 
-export const AgentsMdGuard: Plugin = async () => ({
-  "tool.execute.before": async (_input, output) => {
-    const a = (output && (output as { args?: Record<string, unknown> }).args) || {}
-    const str = (k: string) => (typeof a[k] === "string" ? (a[k] as string) : "")
-    const fp = str("filePath") || str("path") || str("file_path")
-    if (!fp || basename(fp) !== "AGENTS.md") return
+export default {
+  id: "agents-md-guard",
+  async setup(ctx: any) {
+    await ctx.tool.hook("execute.before", async (event: any) => {
+      if (!["edit", "write"].includes(event.tool)) return
+      const a = event.input || {}
+      const fp: string = typeof a.path === "string" ? a.path : ""
+      if (!fp || basename(fp) !== "AGENTS.md") return
 
-    let before = ""
-    try { before = readFileSync(fp, "utf8") } catch { before = "" }
+      let before = ""
+      try { before = readFileSync(fp, "utf8") } catch { before = "" }
 
-    let after: string
-    if (typeof a.content === "string") after = a.content as string
-    else {
-      const old = str("old_string") || str("oldString")
-      const nw = str("new_string") || str("newString")
-      if (!old) return
-      after = a.replace_all || a.replaceAll ? before.split(old).join(nw) : before.replace(old, nw)
-    }
+      let after: string
+      if (typeof a.content === "string") after = a.content
+      else {
+        const old = typeof a.oldString === "string" ? a.oldString : ""
+        const nw = typeof a.newString === "string" ? a.newString : ""
+        if (!old) return
+        after = a.replaceAll ? before.split(old).join(nw) : before.replace(old, nw)
+      }
 
-    const bi = block(after)
-    if (!bi) return
-    const [afterN, mx] = bi
-    const beforeN = block(before)?.[0] ?? 0
-    if (afterN > mx && afterN > beforeN)
-      throw new Error(
-        `agents-md-guard: the AGENTS.md lessons block is capped at max=${mx} bullets ` +
-          `(this edit takes it ${beforeN}->${afterN}). The anchor is a POINTER — merge/drop a line ` +
-          `whose home is a rule/REGISTRY/docs, or raise max= on the marker with a REGISTRY note.`,
-      )
+      const bi = block(after)
+      if (!bi) return
+      const [afterN, mx] = bi
+      const beforeN = block(before)?.[0] ?? 0
+      if (afterN > mx && afterN > beforeN)
+        throw new Error(
+          `agents-md-guard: the AGENTS.md lessons block is capped at max=${mx} bullets ` +
+            `(this edit takes it ${beforeN}->${afterN}). The anchor is a POINTER — merge/drop a line ` +
+            `whose home is a rule/REGISTRY/docs, or raise max= on the marker with a REGISTRY note.`,
+        )
+    })
   },
-})
+}

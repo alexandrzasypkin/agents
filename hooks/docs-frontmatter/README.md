@@ -20,7 +20,7 @@ missing a required key. **Model to copy: `task_center/docs`** (frontmatter on ev
   COMMITTED file (git-pinned; `settings.local.json` is gitignored, personal `permissions` only).
 - **Codex** → merge `codex.toml` into `./.codex/config.toml` (parses the `apply_patch` patch for
   changed files). Verify the `matcher` tool name for your codex version.
-- **opencode** → copy `opencode.ts` to `./.opencode/plugin/docs-frontmatter.ts`.
+- **opencode** → copy `opencode.ts` to `./.opencode/plugins/docs-frontmatter.ts` AND register it in `opencode.json` `"plugins": ["./.opencode/plugins/docs-frontmatter.ts"]` (opencode 2.x; an unlisted file is not loaded).
 
 `check.sh` is the shared checker (path + codex-patch parsing, frontmatter validation); the
 per-agent files wire it in. Opt-in trace: `AGENTS_DEBUG=1`.

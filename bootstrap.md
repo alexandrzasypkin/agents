@@ -165,7 +165,7 @@ delivery mechanisms:
   standard, unlike skills):
   - Claude: `settings.json` `hooks` (PreToolUse / PostToolUse; exit 2 or JSON `permissionDecision` to block);
   - Codex: `config.toml` hooks (event → matcher → handler; JSON on stdin; return JSON `permissionDecision:"deny"` to block — `async` is ignored, all hooks block);
-  - opencode: a JS/TS plugin under `.opencode/plugin/` exporting `tool.execute.before` (throw to block) / `tool.execute.after`.
+  - opencode: a JS/TS plugin (opencode 2.x) in `.opencode/plugins/<name>.ts`, REGISTERED in `opencode.json` `"plugins"` (an unlisted file is NOT loaded): `export default { id, setup(ctx) }` + `ctx.tool.hook("execute.before"|"execute.after", fn)` (throw to block). See each hook's `opencode.ts`.
 
   Baseline agent hooks: a **secrets-guard** (PreToolUse — block read/write/edit of secret
   files; ties to the `secrets` rule), a **light-lint** (PostToolUse — fast, non-blocking
@@ -224,7 +224,7 @@ project/
 ├── AGENTS.md                                         # SHARED (first agent to run): project's own source of truth (real file)
 ├── .claude/settings.json  .mcp.json                  # Claude's OWN (when Claude runs): hooks; project-bound MCP (reads ./AGENTS.md natively)
 ├── .codex/config.toml                                # codex's OWN (when codex runs): hooks + project-bound MCP
-├── opencode.json  .opencode/plugin/                  # opencode's OWN (when opencode runs): canon pointer + MCP; TS hook plugins
+├── opencode.json  .opencode/plugins/                 # opencode's OWN (when opencode runs): canon pointer + MCP; TS hook plugins
 │                                                     # each agent writes ONLY its own; never another agent's
 ├── .agents/                         # infrastructure, does not clutter the root
 │   ├── map.yaml  mcp-configs.yaml   # snapshot of the graph and configs (copy of the library)
@@ -311,7 +311,7 @@ same name, different places. Steps:
      bootstrap guard against the recurring "project knowledge dropped in native-memory" leak.
    - **codex** (when codex runs) → `./.codex/config.toml` (chain hooks + project-bound MCP; trust).
    - **opencode** (when opencode runs) → `./opencode.json` (canon pointer + MCP) and
-     `./.opencode/plugin/*.ts` (hooks).
+     `./.opencode/plugins/*.ts` (hooks) + their `"plugins"` entries in `opencode.json`.
    - **kimi** (when kimi runs) → no project config of its own: it reads `./AGENTS.md` and `.agents/skills`
      natively, and its hooks are GLOBAL dispatchers (`kimi.toml` → `~/.kimi-code/config.toml`) that run
      this project's copied `.agents/hooks/<name>/` script, or no-op if absent. Global MCP lives in
@@ -368,8 +368,8 @@ same name, different places. Steps:
    Bash, so no per-OS variant is needed. When several fragments target one agent file — permissions,
    MCP, hooks — bootstrap **deep-merges**, it does not overwrite: object keys union, arrays append
    (Claude `settings.json` `hooks.PreToolUse[]`; codex `config.toml` repeated
-   `[[hooks.PreToolUse]]`). opencode keeps each hook as its own `.opencode/plugin/<name>.ts`
-   (native TS, no merge) and merges only MCP/permissions into `opencode.json`. **Claude split:
+   `[[hooks.PreToolUse]]`). opencode keeps each hook as its own `.opencode/plugins/<name>.ts`
+   (native TS) registered in `opencode.json` `"plugins"`, and merges MCP/permissions there too. **Claude split:
    chain hooks go into the COMMITTED `.claude/settings.json` (so they are git-pinned); only personal
    `permissions` go into the gitignored `.claude/settings.local.json`** — otherwise a clone loses the
    hooks. **`baseline-guard` is NOT rendered here** — it is the one global guardrail, installed once per
@@ -625,7 +625,7 @@ from that procedure. This section records only THIS project's self-config *speci
 `AGENTS.md` present) that has **no native config of its own** renders its own part from the chain —
 its hooks/MCP/**chain-skill symlinks** into its own place (Claude → `.claude/settings.json` + the
 `.claude/skills/<name>` → `../../.agents/skills/<name>` per chain skill; codex →
-`.codex/config.toml`; opencode → `opencode.json` + `.opencode/plugin/`; kimi → nothing per-project, its hooks are global dispatchers), logged in REGISTRY. No agent
+`.codex/config.toml`; opencode → `opencode.json` (incl. `"plugins"`) + `.opencode/plugins/`; kimi → nothing per-project, its hooks are global dispatchers), logged in REGISTRY. No agent
 sets up another agent's environment; each activates itself the first time it runs there. (This is also
 what a **refresh** repairs: a chain skill with no `.claude/skills/` symlink is present-but-unwired — the
 wiring check catches it.)

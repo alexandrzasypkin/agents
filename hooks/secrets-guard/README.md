@@ -40,7 +40,7 @@ be undone. Hence: prove it safe (whitelist) or deny it.
 - **Codex** → merge `codex.toml` into `./.codex/config.toml`. `guard.sh --codex` returns
   `{"hookSpecificOutput":{...,"permissionDecision":"deny"}}`. Verify the `matcher` tool names
   against your codex version.
-- **opencode** → copy `opencode.ts` to `./.opencode/plugin/secrets-guard.ts` (throws to block).
+- **opencode** → copy `opencode.ts` to `./.opencode/plugins/secrets-guard.ts` AND register it in `opencode.json` `"plugins": ["./.opencode/plugins/secrets-guard.ts"]` (opencode 2.x; an unlisted file is not loaded) (throws to block).
 
 `guard.sh` is the shared detector; the per-agent files only wire it in. python3 absent → fail-open.
 

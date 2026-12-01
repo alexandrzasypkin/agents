@@ -1,11 +1,11 @@
-// opencode boundary-guard plugin. Install into ./.opencode/plugin/boundary-guard.ts
-// PLATFORM LIMIT: the opencode plugin API can only BLOCK (throw) — there is no "ask"/approval
-// equivalent. This guard is deliberately an approval prompt, not a wall, so here it is ADVISORY:
-// it warns and lets the write through. Claude gets the real prompt via guard.sh.
-// Reads the project's patterns from .agents/hooks/boundary-guard/patterns.conf (relative to the
-// project root): one `<ERE path pattern><TAB><reason>` per line. No conf -> no-op.
+// boundary-guard: ADVISORY on opencode — a plugin can only block (throw), and this guard is an approval prompt, not a
+// wall, so it warns and lets the write through (Claude gets the real prompt via guard.sh).
+// Patterns: .agents/hooks/boundary-guard/patterns.conf (one `<ERE path pattern><TAB><reason>` per line); no conf -> no-op.
+// opencode 2.x plugin (measured vs opencode 2.3.0). Install: copy to ./.opencode/plugins/boundary-guard.ts AND register it in the
+// project's opencode.json  ->  "plugins": ["./.opencode/plugins/boundary-guard.ts"]  (an unlisted file is NOT loaded).
+// 2.x shape: default export { id, setup(ctx) }; hook via ctx.tool.hook("execute.before"|"execute.after", fn);
+// event = {tool, input} (edit/write: input.path; patch: input.patchText; shell: input.command); THROW blocks.
 import { readFileSync } from "node:fs"
-import type { Plugin } from "@opencode-ai/plugin"
 
 const CONF = ".agents/hooks/boundary-guard/patterns.conf"
 
@@ -24,20 +24,22 @@ function loadPatterns(): Array<[RegExp, string]> {
   }
 }
 
-export const BoundaryGuard: Plugin = async () => ({
-  "tool.execute.before": async (_input, output) => {
-    const a = (output && (output as { args?: Record<string, unknown> }).args) || {}
-    const fp =
-      (typeof a.filePath === "string" && a.filePath) ||
-      (typeof a.path === "string" && a.path) ||
-      (typeof a.file_path === "string" && a.file_path) ||
-      ""
-    if (!fp) return
-    for (const [re, reason] of loadPatterns()) {
-      if (re.test(fp)) {
-        console.warn(`[boundary-guard] ${reason} — confirm this write is intended. (advisory: opencode cannot prompt)`)
-        return
-      }
-    }
+export default {
+  id: "boundary-guard",
+  async setup(ctx: any) {
+    await ctx.tool.hook("execute.before", async (event: any) => {
+      if (!["edit", "write", "patch"].includes(event.tool)) return
+      const a = event.input || {}
+      const paths: string[] =
+        event.tool === "patch" && typeof a.patchText === "string"
+          ? [...a.patchText.matchAll(/^\*\*\* (?:Add|Update|Delete) File: (.+)$/gm)].map((m: any) => m[1].trim())
+          : typeof a.path === "string" ? [a.path] : []
+      for (const fp of paths)
+        for (const [re, reason] of loadPatterns())
+          if (re.test(fp)) {
+            console.warn(`[boundary-guard] ${reason} — confirm this write is intended. (advisory: opencode plugin cannot prompt)`)
+            return
+          }
+    })
   },
-})
+}
