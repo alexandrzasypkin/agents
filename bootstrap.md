@@ -165,7 +165,13 @@ delivery mechanisms:
   standard, unlike skills):
   - Claude: `settings.json` `hooks` (PreToolUse / PostToolUse; exit 2 or JSON `permissionDecision` to block);
   - Codex: `config.toml` hooks (event → matcher → handler; JSON on stdin; return JSON `permissionDecision:"deny"` to block — `async` is ignored, all hooks block);
-  - opencode: a JS/TS plugin (opencode 2.x) in `.opencode/plugins/<name>.ts`, REGISTERED in `opencode.json` `"plugins"` (an unlisted file is NOT loaded): `export default { id, setup(ctx) }` + `ctx.tool.hook("execute.before"|"execute.after", fn)` (throw to block). See each hook's `opencode.ts`.
+  - opencode: a JS/TS plugin (opencode 2.x) in `.opencode/plugins/<name>.ts`, REGISTERED in `opencode.json` `"plugins"` (an unlisted file is NOT loaded): `export default { id, setup(ctx) }` + `ctx.tool.hook("execute.before"|"execute.after", fn)` (throw to block) — or `ctx.permission.hook("evaluate", ev)` with `ev.effect="ask"` for a native approval prompt. See each hook's `opencode.ts`.
+
+  **Canary trigger — agent hooks drift silently** (every agent auto-updates; guards fail OPEN, so a broken guard looks
+  identical to a working one). At **init and refresh**, run `~/.agents/hooks/canary/canary.sh check`: a `STALE`/`NEVER`
+  line means that agent's version moved since its last firing-proof → run `canary.sh run <agent>` BEFORE trusting its
+  guards. PASS needs positive evidence (the guard's own text in the agent's output), not just an absent file; on
+  FAIL/INCONCLUSIVE stop and report. Per-machine ledger `~/.agents/.canary-versions` (gitignored).
 
   Baseline agent hooks: a **secrets-guard** (PreToolUse — block read/write/edit of secret
   files; ties to the `secrets` rule), a **light-lint** (PostToolUse — fast, non-blocking

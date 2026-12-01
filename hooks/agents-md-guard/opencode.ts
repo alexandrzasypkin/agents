@@ -5,7 +5,7 @@
 // 2.x shape: default export { id, setup(ctx) }; hook via ctx.tool.hook("execute.before"|"execute.after", fn);
 // event = {tool, input} (edit/write: input.path; patch: input.patchText; shell: input.command); THROW blocks.
 import { readFileSync } from "node:fs"
-import { basename } from "node:path"
+import { basename, resolve } from "node:path"
 
 const START = /<!--\s*lessons:start(?:\s+max=(\d+))?\s*-->/i
 const END = /<!--\s*lessons:end\s*-->/i
@@ -24,10 +24,11 @@ function block(text: string): [number, number] | null {
 export default {
   id: "agents-md-guard",
   async setup(ctx: any) {
+    const dir: string = ctx.location?.directory ?? process.cwd() // service cwd is NOT the project
     await ctx.tool.hook("execute.before", async (event: any) => {
       if (!["edit", "write"].includes(event.tool)) return
       const a = event.input || {}
-      const fp: string = typeof a.path === "string" ? a.path : ""
+      const fp: string = typeof a.path === "string" && a.path ? resolve(dir, a.path) : ""
       if (!fp || basename(fp) !== "AGENTS.md") return
 
       let before = ""

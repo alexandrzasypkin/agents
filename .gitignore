@@ -12,3 +12,7 @@ __pycache__/
 
 # Machine-local, never shared: a consumer machine must NOT commit anything.
 # Read-only distribution — edits happen only on the owner machine.
+
+# canary ledger — per machine (agent versions differ per machine)
+.canary-versions
+.canary-probe-*

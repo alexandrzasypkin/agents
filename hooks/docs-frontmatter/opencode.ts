@@ -5,12 +5,14 @@
 // 2.x shape: default export { id, setup(ctx) }; hook via ctx.tool.hook("execute.before"|"execute.after", fn);
 // event = {tool, input} (edit/write: input.path; patch: input.patchText; shell: input.command); THROW blocks.
 import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 
 const REQUIRED = ["type", "status", "tags", "project"]
 
 export default {
   id: "docs-frontmatter",
   async setup(ctx: any) {
+    const dir: string = ctx.location?.directory ?? process.cwd() // service cwd is NOT the project
     await ctx.tool.hook("execute.after", async (event: any) => {
       if (!["edit", "write"].includes(event.tool)) return
       const p = event.input?.path
@@ -18,7 +20,7 @@ export default {
       if (!/\.md$/.test(p) || p.includes("/.agents/")) return
       if (!/(^|\/)docs\//.test(p)) return
       let text = ""
-      try { text = readFileSync(p, "utf8") } catch { return }
+      try { text = readFileSync(resolve(dir, p), "utf8") } catch { return }
       const first = text.split(/\r?\n/).find((l) => l.trim() !== "") ?? ""
       if (first.trim() !== "---") {
         console.error(`docs-frontmatter: ${p} — no YAML frontmatter. Add ${REQUIRED.join("/")} (project-docs rule).`)

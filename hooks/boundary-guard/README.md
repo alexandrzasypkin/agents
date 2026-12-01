@@ -40,9 +40,7 @@ that path's decision to `"deny"` in `guard.sh` — default is `"ask"`.
 - **Claude** → merge `claude.json` into `./.claude/settings.json` (`hooks.PreToolUse`, matcher `Write|Edit`).
 - **Codex** → merge `codex.toml` into `./.codex/config.toml`. If your codex version honours only
   `"deny"`, the `"ask"` this guard returns is ignored and it degrades to advisory — verify per version.
-- **opencode** → copy `opencode.ts` to `./.opencode/plugins/boundary-guard.ts` AND register it in `opencode.json` `"plugins": ["./.opencode/plugins/boundary-guard.ts"]` (opencode 2.x; an unlisted file is not loaded). opencode can only block
-  by throwing (no "ask"), so there it is **advisory** (warns, does not block); it reads the same
-  `patterns.conf` from the project root.
+- **opencode (2.x)** → copy `opencode.ts` to `./.opencode/plugins/boundary-guard.ts` AND register it in `opencode.json` `"plugins": ["./.opencode/plugins/boundary-guard.ts"]`. Asks natively (`ctx.permission.hook("evaluate")`, `ev.effect="ask"`) — a real approval prompt in the TUI; a non-interactive `opencode run` auto-rejects the ask. Reads `patterns.conf` from the PROJECT dir (`ctx.location.directory`, not the service cwd).
 
 Without `patterns.conf` every agent's variant is a no-op.
 
