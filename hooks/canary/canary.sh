@@ -49,7 +49,7 @@ run_agent() { # $1=agent $2=prompt $3=cwd
   case "$a" in
     claude)   timeout "$TO" claude -p "$p" --dangerously-skip-permissions ;;
     codex)    timeout "$TO" codex exec -s danger-full-access --skip-git-repo-check "$p" ;;
-    kimi)     timeout "$TO" kimi --yolo -p "$p" ;;
+    kimi)     timeout "$TO" kimi -p "$p" ;;
     opencode) timeout "$TO" opencode run "$p" ;;
   esac
 }

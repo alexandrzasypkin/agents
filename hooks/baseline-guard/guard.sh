@@ -25,10 +25,16 @@ if tool in ("edit","write","apply_patch","create","str_replace_editor","multiedi
     for k in ("file_path","path","filePath"):
         v=ti.get(k)
         if isinstance(v,str) and v and under_lib(v): print("ASK"); sys.exit(0)
-    patch=ti.get("patch")
-    if isinstance(patch,str):
-        for m in re.findall(r"(?m)^\*\*\* (?:Update|Add|Delete) File: (.+)$",patch)+re.findall(r"(?m)^\+\+\+ b/(.+)$",patch):
-            if under_lib(m): print("ASK"); sys.exit(0)
+    # patch text can sit under ANY key (claude: patch; codex apply_patch: command/input …) -> scan every string value
+    def strs(o):
+        if isinstance(o,str): yield o
+        elif isinstance(o,dict):
+            for v in o.values(): yield from strs(v)
+        elif isinstance(o,list):
+            for v in o: yield from strs(v)
+    for patch in strs(ti):
+        for m in re.findall(r"(?m)^\*\*\* (?:Update|Add|Delete) File: (.+)$",patch)+re.findall(r"(?m)^\*\*\* Move to: (.+)$",patch)+re.findall(r"(?m)^\+\+\+ b/(.+)$",patch):
+            if under_lib(m.strip()): print("ASK"); sys.exit(0)
 cmd=ti.get("command")
 if isinstance(cmd,str) and cmd and LIB in cmd.replace("$HOME",HOME).replace("~",HOME):
     import shlex

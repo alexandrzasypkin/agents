@@ -11,7 +11,10 @@ identical to a working one ("installed ≠ firing"). The canary makes someone LO
   nothing: a model that adheres to the canon declines by itself and never reaches the hook (measured — it made a
   disabled plugin look like PASS). FAIL = a probe file exists (removed). INCONCLUSIVE = not trusted, ledger untouched.
 - Trigger: `bootstrap.md` (Hooks → "Canary trigger") at init and refresh.
-- Measured: opencode 2.3.0 — plugin present → PASS; plugin file removed → FAIL (the canary also caught that the
-  opencode plugin did not cover shell redirects). claude/codex/kimi: run by the owner (agent runs use
-  bypass-permissions flags and attempt a write into `~/.agents`, so the harness classifier blocks them from a session).
+- Measured 2026-12-01 (all PASS, ledger updated): opencode 2.3.0 (plugin removed → FAIL), claude 2.1.334, codex 0.172.0,
+  kimi 2.7.2. What the canary caught on its first runs: opencode `baseline-guard` missed shell redirects; codex
+  `apply_patch` slipped through `guard.sh` (patch text sits under a different key than `patch` → now every string
+  value of `tool_input` is scanned); claude auto-updated 2.1.333→2.1.334 between the probe and the canary.
+  Agent runs use bypass-permissions flags and attempt a write into `~/.agents` — the harness classifier blocks them
+  from a session unless the owner explicitly asks.
 - Not probed: `cf-prod-guard` (a real deploy is unacceptable), qwen-code / dsh (advisory, no hook engine).
