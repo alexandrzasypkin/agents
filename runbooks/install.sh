@@ -92,10 +92,18 @@ PY
     if [ -f "$cfg" ] && grep -q baseline-guard "$cfg"; then echo "   kimi: already present — skipped"
     else mkdir -p "$HOME/.kimi-code"; { echo; cat "$GUARD_DIR/kimi.toml"; } >> "$cfg"; echo "   kimi: appended -> $cfg"; fi
   fi
-  # opencode — copy the plugin file (safe: standalone .ts, no merge)
+  # opencode 2.x — copy the plugin file AND register it in "plugins" (a file in plugins/ alone is NOT loaded)
   if command -v opencode >/dev/null 2>&1 || [ -d "$HOME/.config/opencode" ]; then
-    pdir="$HOME/.config/opencode/plugin"; mkdir -p "$pdir"
+    pdir="$HOME/.config/opencode/plugins"; mkdir -p "$pdir"
     cp "$GUARD_DIR/opencode.ts" "$pdir/baseline-guard.ts"; echo "   opencode: plugin -> $pdir/baseline-guard.ts"
+    ocfg="$HOME/.config/opencode/opencode.jsonc"; [ -f "$ocfg" ] || ocfg="$HOME/.config/opencode/opencode.json"
+    if [ -f "$ocfg" ] && grep -q baseline-guard "$ocfg"; then echo "   opencode: already registered — skipped"
+    elif [ -f "$ocfg" ] && python3 -I - "$ocfg" "$pdir/baseline-guard.ts" <<'PY'
+import json,sys
+p,plug=sys.argv[1:3]; d=json.load(open(p)); d.setdefault("plugins",[]).append(plug); json.dump(d,open(p,"w"),indent=2)
+PY
+    then echo "   opencode: registered in $ocfg"
+    else echo "   opencode: add \"plugins\": [\"$pdir/baseline-guard.ts\"] to $ocfg by hand, then 'opencode service restart'"; fi
   fi
 }
 if [ "$INSTALL_GUARD" = 1 ]; then
@@ -106,7 +114,7 @@ elif grep -rq "baseline-guard" "$HOME/.claude/settings.json" "$HOME/.codex/confi
 else
   echo "== baseline-guard NOT installed — the guardrail that makes writes to ~/.agents need your approval =="
   echo "   auto-install: re-run with  --install-baseline-guard   (one-shot: curl -fsSL <raw>/install.sh | sh -s -- --install-baseline-guard)"
-  echo "   by hand: merge $GUARD_DIR/{claude.json,codex.toml,kimi.toml} into ~/.claude/settings.json · ~/.codex/config.toml · ~/.kimi-code/config.toml; copy opencode.ts -> ~/.config/opencode/plugin/ (README > Setup)"
+  echo "   by hand: merge $GUARD_DIR/{claude.json,codex.toml,kimi.toml} into ~/.claude/settings.json · ~/.codex/config.toml · ~/.kimi-code/config.toml; copy opencode.ts -> ~/.config/opencode/plugins/ + register in opencode.jsonc \"plugins\" (README > Setup)"
 fi
 
 # 4. Integrity — report what was pulled. Trust anchor = commit SHA over HTTPS/TLS (SHA-only model).

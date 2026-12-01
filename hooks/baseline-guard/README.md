@@ -20,9 +20,14 @@ or a shell command (`rm`/`mv`/`>`/`tee`/`sed -i`/`cp … ~/.agents`, etc.). A pr
   AUTO-PROCEEDS on an "ask" verdict in `codex exec` (measured), so it hard-blocks like kimi/opencode.
   Codex pins hooks by trust-hash — run codex once interactively to **re-trust** after install/change, or
   `codex exec` skips the hook (the "installed ≠ firing" class — verify firing, not just install).
-- **opencode** → copy `opencode.ts` to `~/.config/opencode/plugin/baseline-guard.ts`
-  (opencode has no native "ask" from a plugin, so there it hard-blocks; disable the plugin to
-  edit the baseline).
+- **opencode (2.x)** → copy `opencode.ts` to `~/.config/opencode/plugins/baseline-guard.ts` (plural dir) AND
+  register it: `"plugins": ["<abs path>"]` in `~/.config/opencode/opencode.jsonc`, then `opencode service
+  restart` (the service caches plugins). A file in `plugins/` that is not listed is NOT loaded, and the old 1.x
+  shape (`export const X: Plugin = async () => ({…})` in `plugin/`) is silently ignored — "installed ≠ firing".
+  2.x shape: `export default { id, async setup(ctx){ await ctx.tool.hook("execute.before", fn) } }`; the event is
+  `{tool, input}` (`edit`/`write`: `input.path`; `patch`: paths inside `input.patchText`); **throw** blocks. No
+  native "ask" from a plugin, so it hard-blocks; disable the plugin to edit the baseline. Measured 2026-12-01
+  on opencode 2.3.0: write to `~/.agents` blocked, write elsewhere allowed.
 - **kimi** → merge `kimi.toml` into `~/.kimi-code/config.toml` (`[[hooks]]`). kimi ignores
   `permissionDecision: "ask"` and honors only a deny, so the fragment calls `guard.sh --deny`
   (hard block via exit 2) — like opencode. A baseline change is landed from the owner's canon

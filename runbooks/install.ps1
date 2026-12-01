@@ -122,10 +122,11 @@ if ($DoGuard) {
     }
     # opencode -- copy plugin file (safe: standalone .ts)
     if ((Get-Command opencode -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $HOME '.config\opencode'))) {
-        $pdir = Join-Path $HOME '.config\opencode\plugin'
+        $pdir = Join-Path $HOME '.config\opencode\plugins'
         New-Item -ItemType Directory -Force -Path $pdir | Out-Null
         Copy-Item (Join-Path $GuardDir 'opencode.ts') (Join-Path $pdir 'baseline-guard.ts') -Force
         Write-Host "   opencode: plugin -> $pdir\baseline-guard.ts"
+        Write-Host "   opencode: ALSO add `"plugins`": [`"$pdir\baseline-guard.ts`"] to ~/.config/opencode/opencode.jsonc, then 'opencode service restart' (2.x loads only registered plugins)"
     }
     # The fragments run a bash script (`bash "..."`, guard.sh is #!/usr/bin/env bash). On native
     # Windows the hook fires ONLY through Git Bash — verify bash is reachable, else the guard is inert.
@@ -140,7 +141,7 @@ if ($DoGuard) {
 } else {
     Write-Host '== baseline-guard NOT installed -- the guardrail that makes writes to ~/.agents need your approval =='
     Write-Host '   auto-install: re-run with -InstallBaselineGuard   (one-shot: $env:AGENTS_BASELINE_GUARD=1; irm <url> | iex)'
-    Write-Host "   by hand: merge $GuardDir\{claude.json,codex.toml,kimi.toml}; copy opencode.ts -> ~/.config/opencode/plugin (README > Setup)"
+    Write-Host "   by hand: merge $GuardDir\{claude.json,codex.toml,kimi.toml}; copy opencode.ts -> ~/.config/opencode/plugins + register in opencode.jsonc (README > Setup)"
 }
 
 # 4. Integrity -- dynamic (no hardcoded SHA); trust anchor = commit SHA over HTTPS/TLS.

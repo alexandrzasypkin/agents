@@ -112,7 +112,7 @@ install it once per machine, either way:
   appends the kimi TOML section (`kimi.toml`, `--deny`) to `~/.kimi-code/config.toml` (both `install.sh` and `install.ps1`).
 - **By hand:** merge `hooks/baseline-guard/codex.toml` → `~/.codex/config.toml`,
   `hooks/baseline-guard/claude.json` → `~/.claude/settings.json`, copy `hooks/baseline-guard/opencode.ts`
-  → `~/.config/opencode/plugin/`, merge `hooks/baseline-guard/kimi.toml` → `~/.kimi-code/config.toml`.
+  → `~/.config/opencode/plugins/` + register in `opencode.jsonc` `"plugins"`, merge `hooks/baseline-guard/kimi.toml` → `~/.kimi-code/config.toml`.
 
 The fragments run a bash script (`bash "…/guard.sh"`); on **native Windows** the hook fires only through
 Git Bash (`bash` reachable on PATH), or the agent adapts it to its shell — hooks are POSIX, no per-OS
