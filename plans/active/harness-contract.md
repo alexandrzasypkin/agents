@@ -24,7 +24,7 @@ Three layers, one-way flow:
 ```
 ~/.agents (canon)        READ-ONLY for harnesses. Rules, skills, hooks, harness family CATALOG. Owner edits only.
 ./.agents/ (contract)    the project's record: which harnesses are enabled + how each is wired + lock.
-native files             CLAUDE.md, .claude/settings.json, .codex/config.toml, opencode.json, ... :
+native files             .claude/settings.json, .codex/config.toml, opencode.json, ... :
                          derived from the contract, written by that harness's own agent, never hand-edited.
 ```
 A project uses 1–3 harnesses. Adding one = one entry in the contract + that harness's own native files.
@@ -100,7 +100,7 @@ measures them.
 ## Minimum a harness must read (the floor) — three levels
 | level | what | how |
 |---|---|---|
-| 0 read | `./AGENTS.md` (points to `.agents/harnesses.yaml`) | all in-scope harnesses; `claude-code` via `CLAUDE.md` symlink |
+| 0 read | `./AGENTS.md` (points to `.agents/harnesses.yaml`) | all in-scope harnesses; `claude-code` natively (measured) |
 | 1 skills | `./.agents/skills` | native for all except `claude-code` (needs `.claude/skills/<n>` symlinks) |
 | 2 enforce | hooks, MCP, permissions | ONLY via the harness's native config → generated per harness |
 A harness with levels 0–1 only is **advisory** (a rule guides, a hook guarantees — law 2). The contract
@@ -157,7 +157,7 @@ harnesses:
   claude-code:
     family: A
     enforcement: enforced
-    instructions: CLAUDE.md -> AGENTS.md        # symlink
+    instructions: native                         # reads ./AGENTS.md (no CLAUDE.md)
     skills: symlink                              # .claude/skills/<n> -> ../../.agents/skills/<n>
     hooks: .claude/settings.json
     mcp: .mcp.json
@@ -177,7 +177,7 @@ fragments, indexed); the project stores only the selection + deviations (law 4).
 ## Read matrix (MEASURED 2026-12-01 — one-shot probe in `~/git/rmprobe`; all cells M)
 | harness | ~/.agents/skills | <proj>/.agents/skills | project ./AGENTS.md | skills symlink need |
 |---|---|---|---|---|
-| `claude-code` 2.1.333 | no | no | yes | `.claude/skills/<n>` symlink (+ `CLAUDE.md`) |
+| `claude-code` 2.1.333 | no | no | yes | `.claude/skills/<n>` symlink |
 | `codex` 0.172.0 | yes | yes | yes | none |
 | `kimi-code` 2.7.2 | yes | yes | yes | none |
 | `qwen-code` 1.0.0-preview.2 | yes | yes | yes | none |

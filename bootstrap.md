@@ -222,7 +222,7 @@ all other infrastructure under `./.agents/`:
 ```
 project/
 ├── AGENTS.md                                         # SHARED (first agent to run): project's own source of truth (real file)
-├── CLAUDE.md  .claude/settings.json  .mcp.json       # Claude's OWN (when Claude runs): symlink→AGENTS.md; hooks; project-bound MCP
+├── .claude/settings.json  .mcp.json                  # Claude's OWN (when Claude runs): hooks; project-bound MCP (reads ./AGENTS.md natively)
 ├── .codex/config.toml                                # codex's OWN (when codex runs): hooks + project-bound MCP
 ├── opencode.json  .opencode/plugin/                  # opencode's OWN (when opencode runs): canon pointer + MCP; TS hook plugins
 │                                                     # each agent writes ONLY its own; never another agent's
@@ -300,7 +300,7 @@ same name, different places. Steps:
    `.agents/skills/`, but each agent SYMLINKS them into its OWN native skill path** so they are
    first-class (a user's `/<name>` command + auto-invoke by `description`) — a skill reachable only via
    the pointer is a doc the model must remember to read, not an invocable skill:
-   - **Claude** (when Claude runs) → `./CLAUDE.md` (symlink → `AGENTS.md`),
+   - **Claude** (when Claude runs) — reads `./AGENTS.md` natively (NO `./CLAUDE.md`; measured),
      `./.claude/settings.json` (chain hooks), **`./.claude/skills/<name>` — one symlink per chain skill
      → `../../.agents/skills/<name>`** (Claude discovers skills ONLY under `.claude/skills/` and follows
      the symlink to the canonical `SKILL.md`; the dir name becomes the `/<name>` command),
@@ -321,9 +321,8 @@ same name, different places. Steps:
    | File | Purpose |
    |------|---------|
    | `./AGENTS.md` | Autonomous project source of truth. Read natively by codex, opencode and kimi. Holds the pointer and the self-configuration rule (below). |
-   | `./CLAUDE.md` | A **symlink → `./AGENTS.md`** (next to it). Needed because Claude Code does not read `AGENTS.md` natively — only `CLAUDE.md`; the link feeds it the project's own `AGENTS.md`. The global canon arrives separately via the global `~/.claude/CLAUDE.md` symlink. |
    | `./opencode.json` | Root required (opencode searches upward to the git root). `instructions` (the **OS-resolved** absolute path to the canon — `/home/<user>/.agents/AGENTS.md` on Linux/WSL2, `C:\Users\<user>\.agents\AGENTS.md` on Windows; resolve it for this machine, do not copy the example literally) + an `mcp` block. Returns the canon to context and does not expose `~`. **Written by opencode itself when it runs** (never by another agent). |
-   | `./.mcp.json` | **Project-bound** MCP for Claude Code (read separately from `CLAUDE.md`). **Only if the project has project-bound MCP** — shared infra like playwright is global, not written here. |
+   | `./.mcp.json` | **Project-bound** MCP for Claude Code (read separately from `AGENTS.md`). **Only if the project has project-bound MCP** — shared infra like playwright is global, not written here. |
    | `./.codex/config.toml` | **Project-bound** MCP for codex: `[mcp_servers.<name>]`, plus chain hooks. Loaded only if the project is "trusted" (codex asks on first run). codex merges it with the global `~/.codex/config.toml` — project values take priority; the global `playwright-shared` is used from there, not duplicated here. **Written by codex itself when it runs** (never by another agent), when it has chain hooks or project-bound MCP. |
    | `./.claude/settings.json` | **Committed** Claude settings — the project's chain **hooks** land here so they are git-pinned (a clone gets them). **Only if the project has chain hooks (usually yes — `secrets` is base).** |
    | `./.claude/settings.local.json` | **Gitignored, personal** Claude settings — only project **permissions** (allow/deny). NOT hooks: `**/.claude/settings.local.json` is git-ignored by convention, so hooks placed here would not be pinned (a clone would lose them). opencode permissions live in `opencode.json`, codex in `config.toml`. **Only if there are project-specific permissions.** |
@@ -408,7 +407,7 @@ same name, different places. Steps:
 6. **Report** — print the list of what was created. Example:
    ```
    Created:
-   - root:      ./AGENTS.md ./CLAUDE.md ./opencode.json ./.mcp.json
+   - root:      ./AGENTS.md ./opencode.json ./.mcp.json
                 ./.codex/config.toml ./.claude/settings.local.json
    - .agents/:  map.yaml mcp-configs.yaml
                 rules/md2pdf.md skills/md2pdf-convert.md
@@ -625,7 +624,7 @@ from that procedure. This section records only THIS project's self-config *speci
 **Activate an agent by running it.** An agent entering an already-initialized project (`.agents/` +
 `AGENTS.md` present) that has **no native config of its own** renders its own part from the chain —
 its hooks/MCP/**chain-skill symlinks** into its own place (Claude → `.claude/settings.json` + the
-`CLAUDE.md` symlink + `.claude/skills/<name>` → `../../.agents/skills/<name>` per chain skill; codex →
+`.claude/skills/<name>` → `../../.agents/skills/<name>` per chain skill; codex →
 `.codex/config.toml`; opencode → `opencode.json` + `.opencode/plugin/`; kimi → nothing per-project, its hooks are global dispatchers), logged in REGISTRY. No agent
 sets up another agent's environment; each activates itself the first time it runs there. (This is also
 what a **refresh** repairs: a chain skill with no `.claude/skills/` symlink is present-but-unwired — the
