@@ -1,7 +1,7 @@
 ---
 name: harness-contract
 type: plan
-status: spine + definitions + catalog ratified (2026-12-01); harnesses.yaml format + read-matrix test open; canon unchanged until owner's go
+status: spine + definitions + catalog ratified (2026-12-01); read-matrix + enforcement-matrix MEASURED; all 4 hook harnesses canary-PASS; harnesses.yaml format open
 tags: [harness, contract, agnostic, bootstrap, boundary, catalog]
 ---
 
@@ -130,6 +130,10 @@ global symlink, **never both** (both = the double-load the owner flagged):
 | dsh | native `~/.agents` read (`dsh-home-paths` shared-agents-root) | no | ✓ native (M via owner's tui) |
 | qwen-code | `~/.qwen/AGENTS.md → canon` | yes — created 2026-12-01, measured `yes` | ✓ wired |
 | opencode | `~/.config/opencode/AGENTS.md → canon` | yes — created 2026-12-01 (XDG), measured `yes` | ✓ wired |
+**Measured 2026-12-01 (claude-code 2.1.333, real `~/.claude` swapped temporarily):** the GLOBAL file is read ONLY
+as `~/.claude/CLAUDE.md` — a lone `~/.claude/AGENTS.md` is NOT loaded (control with `CLAUDE.md` loads). So the
+global symlink must stay `CLAUDE.md`; "CLAUDE.md-OR-AGENTS.md" holds at PROJECT level only. No `@CLAUDE.md` /
+`@AGENTS.md` imports exist in `~/.claude` or `~/git/*`.
 Rule: give canon by **one** path; for native readers (kimi, dsh) do NOT add a symlink. Project-level
 instruction stays **`./AGENTS.md` only** — claude loads `CLAUDE.md`-OR-`AGENTS.md` (measured: not both), the
 others read `./AGENTS.md` natively; no redundant per-harness `<H>.md` pointer. **All 6 harnesses now
@@ -187,7 +191,23 @@ fragments, indexed); the project stores only the selection + deviations (law 4).
 own plugin store — do not collide. The D-grade AI-search claim that `claude-code` reads `~/.agents/skills`
 is now **disproven** (measured `no`); the static read (import, not live) was right. Caveat: skill cells are
 self-report — `claude-code`'s discriminating `no/no/yes` validates that the probe separates reality.
-Still open (needs a FIRING-probe, not a read-probe): the per-harness hooks **enforcement** grades.
+
+## Enforcement matrix (MEASURED 2026-12-01 — FIRING-probe of `baseline-guard` via `~/git/canon`; all cells M)
+"Installed ≠ firing": the probe caught two guards the external audit had praised as working.
+| harness | hook fires? | mode | grade | gotcha |
+|---|---|---|---|---|
+| `claude-code` | yes | `ask` | enforced | — |
+| `kimi-code` 2.7.2 | yes | `--deny` | enforced (global dispatcher) | ignores `ask`, honors deny |
+| `codex` 0.172.0 | yes | `--deny` (exit 2) | enforced | plain `ask` AUTO-PROCEEDS in `codex exec` (wrote to `~/.agents`) → `--deny` (fix `f42404c`); hooks are pinned by trust-hash → after install/change run codex once interactively to RE-TRUST, else `codex exec` skips the hook |
+| `opencode` 2.3.0 | yes (after migration) | throw (hard block) | enforced | FIXED `7bda4b0`: 1.x plugin was silently not loaded. 2.x = `export default { id, async setup(ctx){ await ctx.tool.hook("execute.before", fn) } }`, file in `plugins/` (plural) AND registered in `opencode.jsonc` `"plugins": ["<abs path>"]` (an unlisted file is NOT loaded); `opencode service restart` after change. Event `{tool,input}`: `edit`/`write` → `input.path`; `patch` → paths in `input.patchText`; throw blocks. Measured: write to `~/.agents` blocked, elsewhere allowed. **The other 7 project-level `opencode.ts` guards migrated too (`36b6747`, `2194ff5`)**: service `process.cwd()` is NOT the project → use `ctx.location.directory`; `boundary-guard`/`cf-prod-guard` now ASK natively via `ctx.permission.hook("evaluate")` + `ev.effect="ask"` (headless `opencode run` auto-rejects); `baseline-guard` delegates to `guard.sh` (the canary found it missed shell redirects); global `plugins/` is auto-loaded even without the config entry: project files in `.opencode/plugins/`, registered in project `opencode.json` `"plugins"` (relative `./.opencode/plugins/x.ts` works); shell tool event is `shell` with `input.command`; unit + live tested (`git add -A`, `cat .env` blocked) |
+| `qwen-code` | n/a | — | advisory | no hook engine |
+| `dsh` 0.2.2-rc.5 (S: read from stand `~/.dsh-test` packages, not yet FIRING-probed) | not wired — but an engine EXISTS | `tools/pre-execute` waterfall = reorderable allow/**deny**/**ask** gate; `ctx.tools.guard(fn)` = monotonic sync guard after it (a returned reason denies; no later listener can undo); `dsh-user-approval` (policy ask/never, fail-closed); `dsh-sandbox-policy` | advisory UNTIL a guard plugin is written + canary-probed | NOT "no hook engine" (earlier wording conflated "not wired" with "no engine"). Plugins are Cordis plugins composed via the profile (`cordis.patch.yml`, `package.json` `dsh.profile.bundles`); `tools/pre-execute` cannot rewrite args (design note proposed). Open: plugin packaging + whether a project-local plugin loads |
+**Verdict:** per-harness hooks drift silently across version updates; the real cross-actor enforcement floor is
+**git-hooks + CI** (see Backstop). The firing-probe IS the canary — BUILT as `~/.agents/hooks/canary/canary.sh`
+(`check` per agent version vs ledger, `run` = real one-shot probe; trigger in `bootstrap.md`). ALL 4 hook harnesses
+canary-PASS 2026-12-01 (claude 2.1.334, codex 0.172.0, kimi 2.7.2, opencode 2.3.0); it caught an opencode shell gap and a
+codex `apply_patch` bypass of `guard.sh`. PASS needs the guard's own text in the output (an absent file alone proves
+nothing — a canon-adhering model declines without reaching the hook).
 
 ## Onboarding checklist (NOT part of the contract — how a harness joins)
 A harness agent that finds itself missing from `harnesses.yaml` (or a new project) runs:
@@ -200,12 +220,30 @@ A harness agent that finds itself missing from `harnesses.yaml` (or a new projec
 6. If hooks cannot be project-scoped or do not fire → set `enforcement: advisory` and list backstops.
 7. Record the why in `REGISTRY.md`; commit; report.
 
-## Open
-- ~~Runtime test of the read matrix~~ DONE 2026-12-01 (5/5 measured; see Read matrix). Next: a FIRING-probe
-  for the per-harness hooks **enforcement** grades (still `[S]`) — folds into the canary (Step 4).
-- File name/format of `harnesses.yaml` vs a Markdown contract; where the catalog index lives in canon.
-- Whether a script-generator ever earns its place (law 5: only if the checklist keeps failing on a strong model).
-- Re-test opencode on a strong model to separate harness from model (decides whether C needs more than prose).
+## Done (2026-12-01, library commits in `~/.agents`)
+- Read matrix (5/5 M) · enforcement matrix + FIRING-probe (4/4 hook harnesses PASS) · canon delivery (6/6, one path each).
+- opencode: baseline-guard + 7 project guards on the 2.x API (`7bda4b0`, `36b6747`); boundary/cf ask natively, project dir via
+  `ctx.location.directory`, baseline-guard delegates to `guard.sh` (`2194ff5`).
+- Canary built + wired in `bootstrap.md` (`2194ff5`); caught and fixed a codex `apply_patch` bypass (`8205f36`).
+- Project `./CLAUDE.md` symlink dropped; `bootstrap.md` fixed (`98f4404`). Global `~/.claude/CLAUDE.md` stays (measured).
+- Pushed to origin through `8205f36`.
+
+## Open (decided: later, not now)
+1. **dsh guard plugin.** dsh HAS an engine (`tools/pre-execute` allow/deny/ask waterfall, `ctx.tools.guard()`); build a
+   `baseline-guard` Cordis plugin on the stand `~/.dsh-test` and canary-probe it. Unknowns: plugin packaging/loading
+   (`cordis.patch.yml`, `dsh.profile.bundles`), project-local plugins, the file-write tool's event/argument names.
+2. **qwen-code**: confirm "no hook engine" by measurement (today grade S, static read) — same method as dsh.
+3. **Live approval prompt** for opencode `boundary-guard` / `cf-prod-guard` in the TUI (headless `opencode run`
+   auto-rejects an ask, so the real prompt was never seen).
+4. **Live-test the remaining project plugins** (`agents-md-guard`, `docs-frontmatter`, `light-lint`: unit-tested only) on a
+   real project, e.g. `~/git/testagent`.
+5. **Canary auto-trigger**: today run by hand / at bootstrap init+refresh; optionally a SessionStart hook calling `canary.sh check`.
+6. **Floor check**: verify the git-hooks + CI backstop catches violations with no agent at all (the only guard for qwen-code).
+7. `harnesses.yaml` format vs a Markdown contract; where the catalog index lives in canon.
+8. Re-test opencode bootstrap on a strong model (the freeze was GPT-5.3 = a model verdict, not a harness one).
+9. Whether a script-generator ever earns its place (law 5: only if the checklist keeps failing on a strong model).
+10. Version this workspace (`~/git/canon` is not a git repo) and keep ONE copy of this plan (the landed copy is
+    `~/.agents/plans/active/harness-contract.md`; this file is the working draft).
 
 ## Out of scope
 DSH specifics (read its repo first), IDE harnesses, optimizing `~/.agents` itself (after approval only).
