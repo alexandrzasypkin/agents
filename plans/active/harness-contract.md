@@ -67,6 +67,30 @@ project, by two distinct mechanisms:
 A degradation seen in N projects is promoted to a `known-limitation` cell in the catalog vector (like any
 PROJECT DELTA → canon), never predeclared.
 
+## Ownership — what is ours and what is not (RATIFIED 2026-12-06)
+We reach models only THROUGH harnesses. We do not own either. What we own is one thing: the shared
+instructions that approved harnesses consume.
+
+| layer | owner | what we do |
+|---|---|---|
+| model | provider | nothing. Choice and reasoning level = per-developer harness config |
+| harness (`claude-code`, `codex`, `kimi-code`, `qwen-code`, `opencode`, `dsh`) | vendor / community | never patch. MEASURE (read-matrix, enforcement-matrix, canary) and admit or not |
+| canon `~/.agents` | us | write and carry: rules, skills, hooks, subagents, tool configs (MCP, scripts), templates |
+
+**Open vs closed harness** changes only HOW we deliver and enforce, never what we own:
+- *open* (opencode, dsh; partly kimi): a native plugin is possible — real `ask`, own enforcement code.
+- *closed* (claude-code, codex): only what the harness reads and calls — instruction files and its hook
+  API. It can change under us (codex trust-hash) → needs the canary; every harness gets the git-hook + CI floor.
+
+**Admission** = measurements (read, delivery, firing), not opinion. A harness is *approved* when its
+cells are measured; *candidate* until then; advisory where no engine fires (qwen-code).
+
+**The canon does NOT:** pick models or reasoning levels; copy versions or model names into rules
+(drift; the canary ledger owns versions — law 4); patch or fork a harness; claim a harness behavior it
+has not measured; implement a harness's built-in tools ("tools" = our configs/scripts only).
+A workflow that spans harnesses (e.g. "another harness reviews, read-only, result recorded in the PR")
+is canon text; WHICH model/harness fills the role is config, not canon.
+
 ## Boundary — what counts as a harness
 IN: a TUI/CLI agent that (1) reads `AGENTS.md` (or via symlink), (2) understands `SKILL.md`,
 (3) can intercept a tool call (hook/plugin), (4) connects MCP.
