@@ -69,6 +69,10 @@ description: Git hygiene. Apply in any project under version control.
   genuinely needs it overrides the hook.*
 - Do not push to `main` directly without an explicit request — work via a branch/PR or an
   explicit merge after review.
+- **The agent does not merge or deploy.** It brings the PR to ready (gates green, review recorded) and
+  stops; merge and deploy are the owner's, unless the owner explicitly assigns them in the current
+  session (an assignment in one session does not carry to the next). *Held across actors only by the
+  platform (protected branch + required review, see `branch-protection`); locally this is a rule.*
 - **Never disarm the commit gate — commit with plain `git commit`.** A local hook guards only the
   invocation that runs it, and you control the invocation, so a local hook is advisory *even to you*:
   `--no-verify` / `-n`, `git -c core.hooksPath=<dir>` (a wrong or empty dir runs NO hook, silently), a
