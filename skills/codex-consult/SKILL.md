@@ -22,10 +22,11 @@ codex exec resume --last "<follow-up: check the fixes>"     # re-check in the SA
 - **Model and effort — always explicit.** A review (`code-review`) runs on codex's **top tier at `high`**;
   a middle tier is not enough for it. Take `<top-tier>` from the codex's own catalog, never from memory:
   `~/.codex/models_cache.json` → entries with `visibility: "list"` (what this account may use) in the
-  top line — currently **astra** — and the highest version number. Check that `high` is in that entry's
-  `supported_reasoning_levels`.
+  senior line (the `codex` row of `harnesses/models.md`) — and the highest version number. Check that
+  `high` is in that entry's `supported_reasoning_levels`.
   ```
-  python3 -c "import json,os,re;m=json.load(open(os.path.expanduser('~/.codex/models_cache.json')))['models'];c=[x['slug'] for x in m if x.get('visibility')=='list' and re.fullmatch(r'gpt-[\d.]+-astra',x['slug'])];print(sorted(c,key=lambda s:[int(n) for n in re.search(r'gpt-([\d.]+)-',s).group(1).split('.')])[-1])"
+  LINE=<senior line from harnesses/models.md>
+  python3 -c "import json,os,re,sys;L=sys.argv[1];m=json.load(open(os.path.expanduser('~/.codex/models_cache.json')))['models'];c=[x['slug'] for x in m if x.get('visibility')=='list' and re.fullmatch(r'gpt-[\d.]+-'+L,x['slug'])];print(sorted(c,key=lambda s:[int(n) for n in re.search(r'gpt-([\d.]+)-',s).group(1).split('.')])[-1])" "$LINE"
   ```
   `xhigh` is not the default: on a large diff it can run for 9+ minutes; reserve it for a small but risky
   change, as a separate decision.

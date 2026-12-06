@@ -59,6 +59,14 @@ If both are used, keep `~/.agents` in sync across both home directories.
 (UTF-8 encoding and LF line endings are a project-level concern: `.gitattributes` and
 `.editorconfig` are created at bootstrap step 5, if `git init` was performed.)
 
+### Model tiers (check, never write)
+
+Roles name a tier and an effort, not a model; the tier → model-line table and the per-harness catalogs
+are in `~/.agents/harnesses/models.md`. At **init and refresh**, for each installed harness confirm that
+the lines listed there still exist in the harness's own catalog and offer the effort the roles need. On a
+mismatch **propose** the fix to the owner; never edit the owner's harness config or launch wrapper
+(endpoints, keys, slot mapping are personal).
+
 ---
 
 
