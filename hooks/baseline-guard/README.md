@@ -20,6 +20,16 @@ or a shell command (`rm`/`mv`/`>`/`tee`/`sed -i`/`cp … ~/.agents`, etc.). A pr
   AUTO-PROCEEDS on an "ask" verdict in `codex exec` (measured), so it hard-blocks like kimi/opencode.
   Codex pins hooks by trust-hash — run codex once interactively to **re-trust** after install/change, or
   `codex exec` skips the hook (the "installed ≠ firing" class — verify firing, not just install).
+- **dsh** → `dsh.mjs` is one dispatcher for **three** guards (this one, `secrets-guard`, `no-git-add-all`, plus a
+  `systemd-run` deny). Add to `~/.dsh/profiles/<profile>/cordis.patch.yml` for EACH profile used (absolute path),
+  then restart dsh:
+  ```yaml
+  - insert:
+      - id: agents-guard
+        name: /home/<user>/.agents/hooks/baseline-guard/dsh.mjs
+  ```
+  Deny only (no prompt to stall on). Firing measured on 0.2.2-rc.5 headless with a scripted model; not in
+  `canary.sh` yet, so re-verify after a dsh update. Terminal tools and subagents: not measured.
 - **opencode (2.x)** → copy `opencode.ts` to `~/.config/opencode/plugins/baseline-guard.ts` (plural dir), list it in
   `~/.config/opencode/opencode.jsonc` `"plugins": ["<abs path>"]`, then `opencode service restart` (the service caches
   plugins). The old 1.x shape (`export const X: Plugin = async () => ({…})` in `plugin/`) is silently ignored —

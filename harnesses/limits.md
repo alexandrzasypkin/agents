@@ -12,6 +12,7 @@ actually observed to get through. Re-check after a harness update.
 | `codex` | a changed hook is skipped silently until re-trusted | check with the canary |
 | `kimi-code` | "ask" is ignored, only a deny is honored | guards use deny |
 | `opencode` | the guard plugin missed shell redirects | fixed |
+| `dsh` 0.2.2-rc.5 | no agent hooks until the owner installs `hooks/baseline-guard/dsh.mjs` | plugin available, no canary |
 | `qwen-code` | no agent hooks wired | git hooks only |
 
 ## What follows
