@@ -181,6 +181,7 @@ delivery mechanisms:
   line means that agent's version moved since its last firing-proof → run `canary.sh run <agent>` BEFORE trusting its
   guards. PASS needs positive evidence (the guard's own text in the agent's output), not just an absent file; on
   FAIL/INCONCLUSIVE stop and report. Per-machine ledger `~/.agents/.canary-versions` (gitignored).
+  A passing guard is still not a boundary — what has already got through is listed in `harnesses/limits.md`.
 
   Baseline agent hooks: a **secrets-guard** (PreToolUse — block read/write/edit of secret
   files; ties to the `secrets` rule), a **light-lint** (PostToolUse — fast, non-blocking

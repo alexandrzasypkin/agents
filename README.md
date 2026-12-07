@@ -61,7 +61,7 @@ renders it into each agent's native format (the HOW). The agent never reads `map
 ├── skills/           # procedures (incl. skill-creator, a library-resident meta-skill)
 ├── agents/           # subagent definitions (docs, reviewer, searcher, …)
 ├── templates/        # file templates (skill-skeleton, plan, pdf-style, gitignore)
-├── harnesses/        # per-harness reference: model tiers and where each harness keeps its catalog
+├── harnesses/        # per-harness reference: model tiers and catalogs; what has got past guards and sandboxes
 ├── hooks/            # deterministic guardrails (git + agent hooks)
 ├── runbooks/         # standing operational procedures (deploy, …); copied per project, followed verbatim
 └── plans/active|done # plan lifecycle stubs
