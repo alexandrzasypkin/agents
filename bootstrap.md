@@ -531,7 +531,8 @@ invocable, every hook's project-config is seeded (the wired-but-empty guard is o
 pointer targets a deleted file.
 Present-but-unwired is dead; dangling is broken; both are conformance defects, fixed by wiring the orphan
 in or removing the dead reference. **Mechanized:** `scripts/conformance-check.py` checks both directions
-on the library; `scripts/selfcheck.sh` runs it + `scripts/guard-tests.sh` (guard pos/neg + 4-format
+on the library (on a project: `--project <dir>`, which reads the deployed set from the lock);
+`scripts/selfcheck.sh` runs it + `scripts/guard-tests.sh` (guard pos/neg + 4-format
 parity) at the library's own pre-commit and in CI (`.github/workflows/canon-checks.yml`).
 
 **The `AGENTS.md` self-reconcile.** Everything above 3-way-merges from the library because it is a *copy*.

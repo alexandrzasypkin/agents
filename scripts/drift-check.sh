@@ -63,7 +63,7 @@ if [ -f "$pmap" ]; then
 fi
 
 # (3) library files in THIS project's deployed set that changed since the lock (refresh candidates)
-changed="$(git -C "$LIB" diff --name-only "${LOCK}..HEAD" -- rules skills agents hooks templates map.yaml 2>/dev/null)"
+changed="$(git -C "$LIB" diff --name-only "${LOCK}..HEAD" -- rules skills agents hooks templates runbooks map.yaml mcp-configs.yaml 2>/dev/null)"
 refresh=""
 while IFS= read -r f; do
   [ -n "$f" ] || continue
