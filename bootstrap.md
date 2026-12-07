@@ -6,6 +6,7 @@ relevant part when a trigger fires:
 - **deploy** — a new domain / rule / MCP must be pulled into an existing project;
 - **refresh** — the library moved since the project's `.agents.lock.yaml`.
 It is not loaded every session; the canon carries only the triggers + the pointer to here.
+**In a folder that already has `./AGENTS.md` or `.agents/`, run the ownership check first** (below).
 
 ---
 
@@ -205,6 +206,25 @@ All hook scripts (the git gate and the secrets-guard/light-lint helpers) are POS
 they run on Linux, WSL2, macOS, and Windows via Git Bash (Git for Windows bundles `sh`, so
 git hooks execute). On native Windows without a POSIX shell the agent adapts per its
 environment inventory (e.g. Claude's `shell: powershell`); no per-OS matrix is shipped.
+
+---
+
+## Ownership check — before init, deploy, or refresh of an existing layer
+
+An existing `./AGENTS.md` or `.agents/` is **not proof it belongs to this project**: a folder can hold
+another project's copy, and its "project deltas" are not this project's to keep.
+
+Before merging or rewriting anything, compare what the layer says about the project (name, stack, deploy
+target, paths, resource IDs in `AGENTS.md`, `REGISTRY.md`, project rules/agents) with what the folder
+itself shows (`docs/`, source, manifests, git history and remote).
+
+- They agree → proceed.
+- They disagree, or the layer names another project → **stop and ask the owner**, showing the evidence.
+  Do not refresh, 3-way-merge, or delete it meanwhile; no answer is not consent.
+- The owner confirms it is foreign → back it up, then initialize fresh (steps below) with **none** of its
+  deltas, hooks, permissions, or infra docs. Record in `REGISTRY.md` what was removed and a recovery
+  path that still exists when you finish.
+- Nothing to compare with (no docs, no source) → say the check could not be made and ask.
 
 ---
 
