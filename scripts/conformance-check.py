@@ -4,7 +4,8 @@
 PROJECT : conformance-check.py --project <project-dir>. The deployed set comes from
           .agents/generated/.agents.lock.yaml (not the full map): listed items exist, chains of the deployed
           rules resolve, nothing sits unlisted, hooks are wired (Claude settings, git hooks) and chain
-          skills are symlinked in .claude/skills.
+          skills are symlinked in .claude/skills. A skill this project leaves unlinked on purpose goes in
+          the lock as `skills_unlinked: {name: "reason"}` -> reported as INFO, not FAIL.
 
 FORWARD : every name referenced in map.yaml (rule keys, chain hooks/skills/agents/templates/mcp +
           base/types rule names) resolves to a real file/dir  -> a dangling reference is a FAIL.
@@ -57,6 +58,19 @@ def check_project(proj):
             if n not in names:
                 fails.append(f"{kind}/{e} present but not in the lock")
 
+    # per-project, deliberate; a stale or unexplained exception is itself a finding
+    unlinked = lock.get("skills_unlinked") or {}
+    if not isinstance(unlinked, dict):
+        fails.append("skills_unlinked must be a map: name: \"reason\"")
+        unlinked = {}
+    for s, why in unlinked.items():
+        if not str(why or "").strip():
+            fails.append(f"skills_unlinked '{s}' has no reason")
+        if s not in have["skills"]:
+            fails.append(f"skills_unlinked '{s}' is not a skill of this project")
+        if os.path.lexists(os.path.join(proj, ".claude", "skills", s)):
+            fails.append(f"skills_unlinked '{s}' is linked in .claude/skills — drop the exception")
+
     chain_skills = set()
     for r in sorted(have["rules"]):
         chain = (amap.get("rules") or {}).get(r)
@@ -85,13 +99,15 @@ def check_project(proj):
                 fails.append(f"hook '{h}' is not wired in .claude/settings.json")
         links = os.path.join(proj, ".claude", "skills")
         for s in sorted(chain_skills & have["skills"]):
-            if not os.path.isfile(os.path.join(links, s, "SKILL.md")):
+            if s not in unlinked and not os.path.isfile(os.path.join(links, s, "SKILL.md")):
                 fails.append(f"chain skill '{s}' has no working .claude/skills/{s} symlink")
         for e in sorted(os.listdir(links)) if os.path.isdir(links) else []:
             if not os.path.exists(os.path.join(links, e)):
                 fails.append(f".claude/skills/{e} is a dangling symlink")
 
     print(f"== conformance-check --project: {os.path.abspath(proj)} ==")
+    for s, why in sorted(unlinked.items()):
+        print(f"  [INFO] unlinked on purpose: {s} — {why}")
     if not fails:
         print(f"conformant — {len(have['rules'])} rules deployed and wired")
         return 0

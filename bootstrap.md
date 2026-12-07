@@ -338,7 +338,9 @@ same name, different places. Steps:
    - **Claude** (when Claude runs) — reads `./AGENTS.md` natively (NO `./CLAUDE.md`; measured),
      `./.claude/settings.json` (chain hooks), **`./.claude/skills/<name>` — one symlink per chain skill
      → `../../.agents/skills/<name>`** (Claude discovers skills ONLY under `.claude/skills/` and follows
-     the symlink to the canonical `SKILL.md`; the dir name becomes the `/<name>` command),
+     the symlink to the canonical `SKILL.md`; the dir name becomes the `/<name>` command; a project may leave
+     one unlinked on purpose — record `skills_unlinked: {name: "reason"}` in its lock, and a refresh does not
+     restore it),
      `./.mcp.json` (project-bound MCP), and **the native-memory
      signpost** `~/.claude/projects/<project-path-slug>/memory/MEMORY.md` (slug = the project's absolute
      path with `/`→`-`) — written as the redirect signpost (empty of content, maps each knowledge kind to
