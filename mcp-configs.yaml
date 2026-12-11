@@ -47,6 +47,23 @@ playwright:
   #   broke both (404) — so do not simply drop the flag; `--isolated` is the alternative but loses shared login.
   #   Keep the flag; the rule (browser-use) says avoid `browser_close`; revisit if the wedge recurs.
 
+# The user's OWN browser session (rule browser-use). Needs @playwright/mcp >= 0.0.87 (older builds lack
+# `remote-debugging://`). Installed by the OWNER into each agent's global config.
+chrome:
+  scope: global
+  transport: stdio-spawn
+  command: npx
+  args: ["-y", "@playwright/mcp@0.0.87", "--cdp-endpoint", "remote-debugging://chrome"]
+  # Owner first enables chrome://inspect/#remote-debugging; Chrome asks "Allow" on every connection.
+
+chrome-ext:
+  scope: global
+  transport: stdio-spawn
+  command: npx
+  args: ["-y", "@playwright/mcp@0.0.87", "--extension", "--profile-dir-name", "<profile dir>"]
+  # Needs the "Playwright Extension" in that profile. PLAYWRIGHT_MCP_EXTENSION_TOKEN (per profile, copied
+  # from the extension) skips the prompt: it lives ONLY in the owner's config, never in the canon or a project.
+
 # codex-agent — REMOVED (was: codex-as-an-MCP-server). codex ≥ 0.155 dropped the `mcp-server` mode:
 #   the subcommand is gone, `codex mcp-server` is parsed as a prompt → interactive → `stdin is not a
 #   terminal` → the MCP client sees CONNECTION_CLOSED. `codex mcp` is now a CLIENT manager

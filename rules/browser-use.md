@@ -36,26 +36,30 @@ A visible browser; the agent acts on the page like a user.
   does not commit a consequential action itself (submit, pay, delete, deploy); it stages it
   and hands the click to the user.
 
-## Which browser: own instance vs attach to your daily Chrome
-Both lanes are the SAME driver (`@playwright/mcp`); the difference is whose browser and who owns it. The
-binary defaults to **headed + persistent** (not headless, not isolated), so either lane can carry a login —
-but the canon's SHARED server (`mcp-configs`) runs `--headless --shared-browser-context`, so logging in
-needs a HEADED instance with a visible window.
-- **Own browser** (the `playwright` server, no `--cdp-endpoint`) — Playwright owns a DEDICATED browser with
-  its own persistent profile, separate from your daily Chrome; log in once (headed) and the session persists
-  across calls until it expires. **Primary lane** for authed work: the owner logs in (types the password),
-  the agent then rides the session.
-- **Attach to your daily Chrome** (the `chrome` server, `--cdp-endpoint http://127.0.0.1:9222`) — Playwright
-  launches nothing; it drives the real Chrome YOU started on :9222 (everyday profile, extensions, existing
-  logins). Optional, only when you need that profile; start Chrome with `--remote-debugging-port=9222` first
-  or the tools cannot attach.
+## Which browser: own instance or the user's own session
+Same driver (`@playwright/mcp`), same tools and same rules; what differs is whose browser and how you get in.
+Recipes: `mcp-configs.yaml`.
+- **Own browser** (`playwright`) — a DEDICATED browser with its own persistent profile; the owner logs in
+  once (headed), the agent rides the session. **Default.** The shared server runs headless, so a login needs
+  a headed instance with a visible window.
+- **The user's session, user at the screen** (`chrome`, `--cdp-endpoint remote-debugging://chrome`) — the
+  user turns on the toggle in `chrome://inspect/#remote-debugging`. Chrome asks **"Allow" on every
+  connection** and does not remember it (measured: Chrome 158, @playwright/mcp 0.0.87). The agent sees the
+  **whole browser**, every tab.
+- **The user's session, unattended** (`chrome-ext`, `--extension`) — the Playwright Extension in one profile;
+  with that profile's token there is no prompt. The agent reaches only the tabs the user shared and its own,
+  but **not isolated**: cookies of the profile are readable.
+
+Choose by **"is someone there to click Allow?"**, not by tmux. If `chrome` does not connect, say so; do not
+switch to another lane on your own. `--remote-debugging-port` on the everyday profile does not work since
+Chrome 136.
 
 ## The shared browser is single-context — only the lead drives it
 A browser MCP server exposes ONE shared browser; two actors driving it fight over tabs (a subagent has
 hijacked the lead's open tab mid-session). A subagent with an explicit `tools:` allowlist that omits
-`mcp__playwright__*` / `mcp__chrome__*` is kept out by that list; a subagent WITHOUT an explicit allowlist
-(`general-purpose`, `Explore`, `Plan`, `claude`, `fork`) inherits the session's tools — **both** browsers,
-and `chrome`/CDP is the worse one, it is your daily Chrome. (Whether a frontmatter allowlist also excludes
+`mcp__playwright__*` / `mcp__chrome__*` / `mcp__chrome-ext__*` is kept out by that list; a subagent WITHOUT an explicit allowlist
+(`general-purpose`, `Explore`, `Plan`, `claude`, `fork`) inherits the session's tools — **every** browser,
+and `chrome` / `chrome-ext` are the worse ones: they are your daily Chrome. (Whether a frontmatter allowlist also excludes
 MCP for a BACKGROUND subagent is runtime-dependent and unverified — treat the allowlist as the design, not a
 proven lock.)
 
