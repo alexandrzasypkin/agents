@@ -119,19 +119,23 @@ in_scope() {
   elif [ -n "$push_range" ]; then git diff --name-only --diff-filter=ACM "$push_range" -- "$@"
   else git ls-files -- "$@"; fi
 }
-scoped()  { in_scope "$@" | grep -q .; }
+# [!] Never `producer | grep -q` as a condition here: grep exits on the first match, a long producer dies of
+# SIGPIPE, and pipefail turns "found" into "not found" - checks skipped, secrets passed. Capture instead.
+scoped()  { [ -n "$(in_scope "$@")" ]; }
 
 # --- secret scan (commit) — BUILT-IN grep, UNCONDITIONAL. NEVER skip-if-missing:
 #     secrets are base/[CRITICAL]. External scanners only ADD to this, never replace it. ---
 if [ "$mode" = commit ]; then
   staged="$(git diff --cached --name-only --diff-filter=ACM)"
   # secret files staged (templates .example/.sample/.template are allowed)
-  if printf '%s\n' "$staged" | grep -iE '(^|/)(\.env(\..+)?|\.dev\.vars|\.secrets)$' \
-       | grep -ivqE '\.(example|sample|template)$'; then
+  secret_files="$(printf '%s\n' "$staged" | grep -iE '(^|/)(\.env(\..+)?|\.dev\.vars|\.secrets)$' \
+       | grep -ivE '\.(example|sample|template)$')"
+  if [ -n "$secret_files" ]; then
     echo "git-quality-gate: BLOCK - a secret file is staged (.env/.dev.vars/.secrets)" >&2; fail=1
   fi
   # private key material in staged content
-  if git diff --cached -U0 --diff-filter=ACM | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+  key_lines="$(git diff --cached -U0 --diff-filter=ACM | grep -aE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----')"
+  if [ -n "$key_lines" ]; then
     echo "git-quality-gate: BLOCK - private key material is staged" >&2; fail=1
   fi
   # optional deeper scanner ADDS to the built-in (never the sole mechanism)

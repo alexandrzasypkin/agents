@@ -31,11 +31,13 @@ Copy `pre-commit`, `pre-push` and `commit-msg` into `.git/hooks/` and `chmod +x`
 
 ## Verifying a change to the gate — testing `gate.sh` directly is NOT enough
 The gate judges by its own exit code, so a bug that makes it silently **skip** its checks — or that
-breaks git itself — looks identical to a clean pass: it prints `ok` and does nothing. **Three** real
+breaks git itself — looks identical to a clean pass: it prints `ok` and does nothing. **Four** real
 incidents shared this signature: reading the pre-push stdin broke `git push` on ssh (SIGPIPE, nothing
 sent); a dangling `@{u}` made `git diff` output empty, so `scoped()` saw no files and skipped everything;
 a **mirror remote (several push URLs)** ran the hook once per URL and git moved the tracking ref after the
-first, so a later URL got an empty range and checked nothing. **Every one was invisible from inside the
+first, so a later URL got an empty range and checked nothing; and `producer | grep -q` under `pipefail` read a
+match as "no match" once the list or diff was long (SIGPIPE), so checks were skipped and a staged private key
+passed — test the gate with a LARGE change, not only a small one. **Every one was invisible from inside the
 gate** — *failure looks like success* — and this class keeps recurring, so distrust an "ok" you did not
 watch a real push produce.
 
