@@ -63,6 +63,7 @@ rules:
   seo-analytics:     {}          # GSC MCP is project-level (not in baseline — see rule)
   media:
     skills: [ffmpeg-recipes]     # CLI media (ffmpeg/imagemagick) for content/design
+  video-guide:       {skills: [video-guide]}   # narrated how-to clips; its tools install on the machine at first use (install.py), nothing in git
 
   # --- domain pipelines ---
   md2pdf:
@@ -88,5 +89,6 @@ types:
   db:       [sql-migrations, no-hardcode]
   cloudflare: [cf-wrangler, cf-auth, cf-free-tier, edge-compat]   # vendor stack: pick when the project runs on Cloudflare
   content:  [seo, seo-analytics, md2pdf, writing-style, media, content-vault]
+  video:    [video-guide, media]   # guides and training clips of a site or app
   design:   [media]   # CLI media (ffmpeg/imagemagick); AI-gen models resolved per project
   qa:       [browser-use]   # E2E/UI verification; proof-loop is in base
