@@ -36,7 +36,8 @@ rules:
     skills: [geo-browse]         # GoLogin cloud browser behind a residential proxy of a chosen country. NOT in any domain — on request only: needs a paid GoLogin account and its token
     mcp:    [geo-browser]        # registered per project, not global (see mcp-configs.yaml)
   browser-use:
-    mcp:    [playwright]         # interactive browser: console-result vs UI/user-in-the-loop
+    mcp:    [chrome, chrome-ext, playwright]   # the owner's signed-in Chrome (chrome; chrome-ext on request only) / a separate browser
+    skills: [browser-profiles]   # find the one or two tabs a task names among several open Chrome profiles
     agents: [e2e]                # read-only UI/E2E smoke tester (report + Playwright limits)
 
   deploy-models:

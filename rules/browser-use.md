@@ -1,11 +1,48 @@
 ---
 name: browser-use
-description: Playwright browser usage — console/result mode vs UI/user-in-the-loop. Apply when driving a real browser (auth, forms, UI verification), not headless scraping.
+description: Driving a real browser — which connection (the owner's signed-in Chrome or a separate one), how to act in the owner's tabs, console/result vs UI/user-in-the-loop. Apply before the first browser action of a session; not for headless scraping.
 ---
 
 # browser-use
 
-Two modes — pick by who must act. (Headless scraping for research is `search-escalation`.)
+Pick the connection, find the tab the task names, then the mode by who must act. (Headless scraping for
+research is `search-escalation`.)
+
+## Which browser
+Signed-in work goes through the owner's **running Chrome**; everything else through a separate browser. Same
+driver (`@playwright/mcp`) and tools everywhere. Recipes: `mcp-configs.yaml`.
+
+| Connection | Reaches | Use for |
+|---|---|---|
+| `playwright` | a separate browser, signed in nowhere by default | public pages, layout, guest flows, local builds, search level 3, suspicious sites |
+| `chrome` (remote debugging) | **every tab of every open profile**, in one list | **all signed-in work** |
+| `chrome-ext` (extension + token) | one profile; only the tabs the owner shared and its own | only when the owner asks for it: other tabs must stay out of the agent's sight |
+
+- `chrome`: the owner turns on the toggle in `chrome://inspect/#remote-debugging`; Chrome asks **"Allow" on every
+  connection** and does not remember it (measured: Chrome 158, @playwright/mcp 0.0.87). It does not connect →
+  say so; do not switch to another connection on your own. `--remote-debugging-port` on the everyday profile
+  does not work since Chrome 136.
+- `chrome-ext` is **not isolated**: the cookies of the whole profile are readable.
+- The shared `:8931` server runs headless: a login in a separate browser needs a headed instance.
+
+## In the owner's Chrome
+Browsers and tabs differ every time: keep no list or map. Find only the tabs the task names, by the owner's words,
+with the skill `browser-profiles`. Profile named → look only there; not named → in all of them.
+
+| Found | Do |
+|---|---|
+| one tab | work in it, say where: "work, Stripe" |
+| several | show only those, ask which |
+| none | ask which profile, open a new tab there |
+| tab found, not signed in | the owner signs in |
+
+- Do not list, describe or touch the other tabs. `chrome` answers carry the titles and URLs of ALL tabs into the
+  transcript and write their console logs to `./.playwright-mcp/`: keep calls few, never commit that folder.
+- Do not reload or navigate away a tab with half-done work; never sign out. Close only the tabs **you** opened.
+- Everything here is real: a `fetch` that writes is a real write under the owner's account.
+
+[CRITICAL] **Take no snapshot or screenshot of a login page, or of a page showing a token.** Autofill puts the
+saved password into the form and a snapshot prints input values. The owner signs in and says when it is done.
 
 ## Console mode — agent drives, the user sees only the result
 The agent runs the work through the browser (e.g. `browser_evaluate` with inline JS: fetch
@@ -19,13 +56,14 @@ an authed endpoint, read the return value / console). The user sees the outcome,
 - Diagnose from **console and network** (`browser_console_messages`, `browser_network_requests`) before any
   image; a screenshot is for layout/visual checks, or as evidence when the `e2e` agent asks for one.
 - Prefer `browser_snapshot` (text) over a screenshot to read page state.
-- Close only the tabs **you opened**, via `browser_tabs` (action close) — the shared browser's other tabs
-  belong to the lead/user (see below).
-- **Do not call `browser_close` on the shared server** — it is not needed and once wedged the headless server
+- **Never `browser_close` in the owner's Chrome** (`chrome`, `chrome-ext`) or on the shared `:8931` server; close
+  your own tab. On that server it once wedged the headless browser
   for all sessions (observed; cause NOT reproduced — a 2-client test on the same version only closed the
-  caller's page). End a session by closing your own tab. If the server is wedged:
+  caller's page). If the server is wedged:
   `systemctl --user restart playwright-mcp-shared`, then reconnect; capture
   `journalctl --user -u playwright-mcp-shared` and the exact call first, to find the real cause.
+- A `playwright` started per session (stdio) is yours: `browser_close` when the task is done, then check by the
+  process list that its Chrome (`ms-playwright/mcp-chrome*`) is gone — a leftover blocks the next session.
 
 ## UI mode — agent prepares, the user commits
 A visible browser; the agent acts on the page like a user.
@@ -34,42 +72,32 @@ A visible browser; the agent acts on the page like a user.
 - [CRITICAL] **Passwords and secrets: the user types them.** The agent never enters or reads a password.
 - The agent fills, then **waits** — the **user clicks submit / the final button**. The agent
   does not commit a consequential action itself (submit, pay, delete, deploy); it stages it
-  and hands the click to the user.
+  and hands the click to the user. **Exception: a test user** — see "Testing under roles".
 
-## Which browser: own instance or the user's own session
-Same driver (`@playwright/mcp`), same tools and same rules; what differs is whose browser and how you get in.
-Recipes: `mcp-configs.yaml`.
-- **Own browser** (`playwright`) — a DEDICATED browser with its own persistent profile; the owner logs in
-  once (headed), the agent rides the session. **Default.** The shared server runs headless, so a login needs
-  a headed instance with a visible window.
-- **The user's session, user at the screen** (`chrome`, `--cdp-endpoint remote-debugging://chrome`) — the
-  user turns on the toggle in `chrome://inspect/#remote-debugging`. Chrome asks **"Allow" on every
-  connection** and does not remember it (measured: Chrome 158, @playwright/mcp 0.0.87). The agent sees the
-  **whole browser**, every tab.
-- **The user's session, unattended** (`chrome-ext`, `--extension`) — the Playwright Extension in one profile;
-  with that profile's token there is no prompt. The agent reaches only the tabs the user shared and its own,
-  but **not isolated**: cookies of the profile are readable.
+## Testing under roles
+The `e2e` agent tests in **any open browsers with an active session**, through `chrome`; without a sign-in, in
+`playwright`.
 
-Choose by **"is someone there to click Allow?"**, not by tmux. If `chrome` does not connect, say so; do not
-switch to another lane on your own. `--remote-debugging-port` on the everyday profile does not work since
-Chrome 136.
+1. **Assign roles for this test only.** The owner named them → use those. Otherwise find the open tabs of the site,
+   see who is signed in, propose in one line ("student: personal, admin: work. Start?") and wait for "yes".
+2. The assignment holds until the test ends; then forget it, write it nowhere. Next time it may differ.
+3. No session, or it expired → the owner signs in, in the browser they choose.
+4. **A test user goes the whole way without asking**: register, buy, cancel, delete their own. Stop and ask when a
+   payment is not in test mode, or the action touches anyone else's data (a letter to a real person, a real record).
+   The owner's working admin login is not a test user.
 
-## The shared browser is single-context — only the lead drives it
-A browser MCP server exposes ONE shared browser; two actors driving it fight over tabs (a subagent has
-hijacked the lead's open tab mid-session). A subagent with an explicit `tools:` allowlist that omits
-`mcp__playwright__*` / `mcp__chrome__*` / `mcp__chrome-ext__*` is kept out by that list; a subagent WITHOUT an explicit allowlist
-(`general-purpose`, `Explore`, `Plan`, `claude`, `fork`) inherits the session's tools — **every** browser,
-and `chrome` / `chrome-ext` are the worse ones: they are your daily Chrome. (Whether a frontmatter allowlist also excludes
-MCP for a BACKGROUND subagent is runtime-dependent and unverified — treat the allowlist as the design, not a
-proven lock.)
+## One driver at a time
+All connections of a session are shared between the lead and its subagents; two actors fight over tabs (a subagent
+has hijacked the lead's tab mid-session).
 
-[CRITICAL] The lead owns the browser. Never add the shared browser MCP to a subagent's tools, and do not
-spawn a broad-capability subagent to act while a lead browser session is open. A subagent that genuinely
-needs its own browser (isolated E2E) gets a SEPARATE isolated instance (its own server / `--isolated`
-profile), never the lead's shared one.
+[CRITICAL] The lead owns the browser and hands it over only to `e2e`, for one test: until the report comes back the
+lead does not touch any browser. No other subagent gets browser tools. A subagent without an explicit `tools:` list
+(`general-purpose`, `Explore`, `Plan`, `claude`, `fork`) inherits **every** browser: do not spawn one while a browser
+session is open. (Whether the list also holds for a BACKGROUND subagent is unverified.)
 
 ## Before any action
-- Confirm destructive operations (delete, bulk, deploy, pay) with the user; use dry-run where available.
+- Confirm destructive operations (delete, bulk, deploy, pay) with the user; use dry-run where available. Not
+  needed for a test user's own test data.
 - Log the result in the conversation (audit trail).
 - Endpoint, auth, and account specifics are project-specific — see the project, not this rule.
 
@@ -77,6 +105,7 @@ profile), never the lead's shared one.
 1. **Scripted tests** (`playwright test`, `.spec.ts` in `tests/e2e/`) — deterministic, versioned,
    network interception + built-in asserts/retry. Install-agnostic: native if present (no Docker),
    Docker only where a native install is blocked, or CI. **Default for regression / CI / critical paths.**
+   Clean browser, local build, session created by the test: never the owner's Chrome or accounts.
 2. **Interactive MCP → QA** — the agent drives the real browser: exploratory checks, live debugging,
    interactive auth (captcha/2FA/Turnstile). No built-in asserts/retry; the accessibility tree may not
    match the visual state. (console vs UI mode above = who commits the consequential click.)
@@ -84,6 +113,17 @@ profile), never the lead's shared one.
    material: walk a real user flow, `browser_take_screenshot` each step, narrate → a how-to / onboarding
    walkthrough. Feeds `user-docs` (product users) or `content` (marketing/onboarding); screenshots are
    assets (by the guide / `content/attachments`).
+
+## From an `e2e` check to a scripted test
+| Checked | Goes to |
+|---|---|
+| a bug, now fixed | a test at once, with the fix: **fails on the old code, passes on the new** |
+| a critical path (sign-in, purchase, role rights) that runs on a local build | propose at the end, the owner picks |
+| external services (Discord, captcha, Stripe pages, mail), looks, wording | stays with `e2e` |
+
+- The lead writes the test, not `e2e`. Take the simplest kind that catches it: no browser if a unit or API test does.
+- The project has no scripted tests yet → ask first.
+- [CRITICAL] **Existing tests, their config and CI are not changed because of this rule**; it covers new ones only.
 
 Structured UI / E2E testing (read-only, UI-only, screenshot per step, pass/fail report) → the `e2e` agent.
 (Local-first / interactive-only-when-needed is the general MCP principle — not restated per-tool here.)

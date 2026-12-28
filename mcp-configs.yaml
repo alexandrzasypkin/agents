@@ -19,7 +19,8 @@ playwright:
   # Logical server = @playwright/mcp (Node 18+). A single persistent server per machine, warm &
   # shared (shared browser context → reused auth/cookies, no cold start) is cheaper than a
   # per-session stdio spawn. Every agent connects to the SAME server:
-  #   Claude   — ~/.claude/settings.json mcpServers: { "type":"http", "url":"http://localhost:8931/mcp" }
+  #   Claude   — `claude mcp add -s user --transport http playwright http://localhost:8931/mcp`; a per-session stdio
+  #              `playwright-mcp` is fine too (own headed browser, nothing shared; costs a Chrome per session)
   #   codex    — ~/.codex/config.toml [mcp_servers.playwright-shared] url="http://localhost:8931/mcp"
   #              (+ playwright-headed :8932 for a headed/auth profile)
   #   opencode — ~/.config/opencode global config, same http url.
@@ -55,12 +56,14 @@ chrome:
   command: npx
   args: ["-y", "@playwright/mcp@0.0.87", "--cdp-endpoint", "remote-debugging://chrome"]
   # Owner first enables chrome://inspect/#remote-debugging; Chrome asks "Allow" on every connection.
+  # Sees every tab of every open profile. For all signed-in work.
 
 chrome-ext:
   scope: global
   transport: stdio-spawn
   command: npx
   args: ["-y", "@playwright/mcp@0.0.87", "--extension", "--profile-dir-name", "<profile dir>"]
+  # One profile, only its own and shared tabs; on the owner's request only.
   # Needs the "Playwright Extension" in that profile. PLAYWRIGHT_MCP_EXTENSION_TOKEN (per profile, copied
   # from the extension) skips the prompt: it lives ONLY in the owner's config, never in the canon or a project.
 

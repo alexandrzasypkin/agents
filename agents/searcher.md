@@ -22,7 +22,7 @@ Information research (`search-escalation`) — equipped with `WebSearch` + `WebF
   is the lead's (a subagent driving it hijacks the lead's tab, so this allowlist omits the browser MCP by
   design — see `browser-use`), its interactive auth (captcha / 2FA / password) needs a user channel a
   subagent lacks, and yt-dlp / whisper need Bash this read-only agent does not carry; escalate back rather
-  than claim "not found";
+  than claim "not found": name the URL and what stopped you (block / sign-in / country);
 - "not found" only after the ladder; report which level produced the result.
 
 Returns a tight result; edits nothing.

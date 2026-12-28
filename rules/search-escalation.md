@@ -9,9 +9,12 @@ Search is a ladder, not a flat attempt. Escalate — do not stop at level 1:
 
 1. **websearch** — open results, first pass.
 2. **fetch the page** — when websearch returned only a snippet, pull the full URL.
-3. **full browser** (Playwright) — JS render, pagination, soft-paywall, sites closed to fetch. A
+3. **full browser** (`playwright`, a separate one, no accounts) — JS render, pagination, soft-paywall, sites closed to fetch. A
    **403 / anti-bot block / challenge page / empty body** from fetch IS "closed to fetch": the browser
-   carries a real session, headers and JS and usually gets through. It is a rung to CLIMB, not a wall.
+   runs JS with real headers and usually gets through. It is a rung to CLIMB, not a wall.
+   - **The page needs a sign-in** → the owner's Chrome, by the table in `browser-use`: open in one profile → work
+     there; in several → ask which; in none → ask through which profile.
+   - **Closed by country** → say so and propose `geo-browse` (paid); start it only with the owner's consent.
 
 [CRITICAL] A fetch that **403s / errors / returns a block** is a FETCH failure, not a "couldn't read"
 verdict — climb to the browser (level 3) before reporting anything. "Not found" / "couldn't read" is
