@@ -28,7 +28,7 @@ consequential one with the owner.
 
 ## The model is an untrusted component — validate the OUTPUT, not the input
 An injection in the input rides *through* the model into its output, so the guardrail cannot stop at
-the input. (Incident: task-center 2026-09-09 — a visitor's web-form text → an LLM draft reply → one
+the input. (Incident 2026-09-09 — a visitor's web-form text → an LLM draft reply → one
 "send" click → a letter from a licensed operator; a `NEVER promise amounts` line in the system prompt
 does not stop it.)
 

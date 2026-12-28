@@ -9,7 +9,7 @@ Not a domain — a loop over content + web: publish → measure → improve. Max
 one GSC-MCP; reuse the rest.
 
 Tool: GSC-MCP (Search Console) — queries, impressions/clicks/positions, indexing. Auth:
-OAuth or service account (like CF). Fallback: Playwright if no connector.
+OAuth or service account. Fallback: the owner's signed-in Chrome (`browser-use`) if no connector.
 
 Use (all are GSC-MCP capabilities, ~0 extra cost):
 
@@ -17,5 +17,5 @@ Use (all are GSC-MCP capabilities, ~0 extra cost):
 - **Submit URL for indexing** — ping a new page;
 - **Cannibalization detection** — two pages competing for one query.
 
-Deliberately not now: Keyword Planner, GA4 behavior analytics (high ownership cost;
-activate on real need).
+Not in the baseline: Keyword Planner, GA4 behavior analytics (high ownership cost) — activate per project on
+real need, record in `REGISTRY.md`.

@@ -34,10 +34,13 @@ not a broken key, it is the wrong channel. Account ids, DB names, endpoints are 
 - Use: backend/regular ops acting for one account (create D1, deploy, migrate, verify a token via
   `/user/tokens/verify`).
 - Don't: cross-account ops (scoped to one account_id); materialize the token in chat.
+- Permissions are **per resource**: a token may list zones and still be denied their DNS records. Probe the exact
+  permission before relying on it.
 - Risk: low when the token never leaves its runtime; rotate in the CF dashboard.
 
 ## Error code → channel
-- `1000` on `/user/tokens/verify` → it's a Global Key; use X-Auth on `/user`.
+- `1000` on `/user/tokens/verify` → NOT proof of a Global Key: **account-owned** tokens return it there too and work
+  as Bearer everywhere else. Verify a token by a call it should permit; X-Auth on `/user` only for a suspected Global Key.
 - `9109` → the token's scope is wrong for this endpoint (check scope).
 - `10000` on `/accounts/{id}/*` → auth not allowed for this account_id (wrong account, or wrong login).
 - `403 Challenge` on `dash.cloudflare.com/*` → that's the UI; switch to `api.cloudflare.com`.

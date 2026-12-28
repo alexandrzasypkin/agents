@@ -18,7 +18,7 @@ check passes:
   **docs / the real API / official types** — verify the contract there. Worse when the far side
   **silently accepts** an unknown field/arg (no error on a wrong name): the miss is invisible, so assert
   against the observable **effect** (the header arrived, the record changed), not that the call returned.
-  (Incident: task-center 2026-09-10 — code sent `reply_to`, the Cloudflare Email binding wanted `replyTo`
+  (Incident 2026-09-10 — code sent `reply_to`, the Cloudflare Email binding wanted `replyTo`
   and dropped the unknown field silently; the hand-declared type carried the same invented name, so 344
   green tests proved only the shared mistake — caught by the first real send.)
 - **Don't answer from assumption — the trigger is the act of asserting, not a felt doubt.** The
@@ -28,6 +28,10 @@ check passes:
   or a primary source**, not reasoning. A reviewer (a human, or a stronger model reading your transcript)
   checks your *process*; only a test, the real docs, or a primary source settles the *fact* — "a reviewer
   agreed" is not the last rung, running it is.
+
+## Prove the test tests
+After a fix with a new or updated test: undo the fix for a moment (not the test), run the test and see it FAIL,
+restore the fix and see it PASS. A test that never went red proves nothing: it may pass for another reason.
 
 [CRITICAL] "It works" without an independent verification is not a completion. Give
 yourself a way to *prove* the work, not arguments that it works.

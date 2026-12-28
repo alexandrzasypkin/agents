@@ -25,7 +25,7 @@ deploy/verify commands (read its scripts — never carry a habit over from anoth
 Never write "shipped" from memory; confirm by an independent check and report the numbers you saw:
 `git status` clean? `git log origin/<branch>..HEAD` pushed? the gate green with actual counts? the
 **deployed artifact** verified — fetch the page / grep the string / read the header, not the command's
-exit code? background jobs you started still running? A step you skipped is a line in the report, not a
+exit code (a deploy cut off midway looks finished from the shell)? background jobs you started still running? A step you skipped is a line in the report, not a
 silence.
 
 ## 2. The task index must tell the truth
@@ -62,7 +62,8 @@ owner's eyes, another repo, an upstream endpoint — with the issue number. Neve
 for "verified"; if the only evidence is a zero exit code, say exactly that.
 
 ## 6. Tidy (`workspace-hygiene`)
-Stop the dev servers / background jobs you started; remove scratch files, `.bak` copies and probes
+Stop the dev servers / background jobs you started, the whole process tree (`taskkill /T /F /PID` on Windows: a
+child outlives its parent), and check that none is left; close the browser tabs you opened (`browser-use`); remove scratch files, `.bak` copies and probes
 (session scratchpad if they may be useful, never the repo); confirm nothing unintended is staged or
 committed.
 

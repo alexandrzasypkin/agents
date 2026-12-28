@@ -87,6 +87,12 @@ Never let one ignore block cover both a confidential input and the project's mem
 `REGISTRY.md`, `docs/decisions/`). They look alike ("local"), but memory MUST travel — a real
 incident lost a project's REGISTRY on a machine change exactly this way.
 
+**A public repository** holds the product only: `./.agents/` and the anchors stay untracked (a block of its
+own in `.gitignore`, saying why) and need another backup. `docs/` is written for strangers: no private paths, domains,
+clients, or names of the owner's other projects. (Incident: a public library shipped its plan and ADRs naming the
+private sites it was built for.) Exception: a repository whose product IS the agent setup, like `~/.agents`; the ban on
+private names holds there too, **commit messages and history included** — check before the push.
+
 ## Metadata, links, retrieval
 - **Frontmatter** on docs/notes, so the agent filters by metadata without reading the full text:
   `type:` · `status:` (active|in_progress|done|archived) · `tags: [...]` · `project:`. Type vocabulary:

@@ -14,9 +14,16 @@ exactly the kind of check `proof-loop` wants (not self-certification). It is rea
 ```
 codex exec -s read-only -m <top-tier> -c model_reasoning_effort=high "<your question / what to review>"
 echo "<long prompt or piped diff>" | codex exec -s read-only -m <top-tier> -c model_reasoning_effort=high -
-codex exec resume --last "<follow-up: check the fixes>"     # re-check in the SAME reviewer session
+codex exec resume --last -c 'sandbox_mode="read-only"' "<follow-up: check the fixes>"     # re-check in the SAME reviewer session
 ```
 - **`-s read-only`** for a consult — codex may read the working tree but must not change it.
+- **`resume` has no `-s`**: pass `-c 'sandbox_mode="read-only"'` every time. A resumed session once lost the read-only
+  mode and wrote a file (openai/codex#40149, closed since; kept as a cheap safeguard). After each run `git status` must
+  show nothing codex changed.
+- **In read-only it cannot run tests.** Run them yourself first, and say it precisely: "inspect the repo — git diff/log,
+  read files; no tests, builds or writes". A bare "run nothing" makes it refuse to read the diff.
+- **A long review**: run in the background with `-o <file>` for the final answer. A non-zero exit or an empty file means
+  the review did NOT happen: say so, never report a pass.
 - Each call is a **FULL codex agent** (its own auth/model, tokens, latency) — for a real question, not a
   trivial lookup.
 - **Model and effort — always explicit.** A review (`code-review`) runs on codex's **top tier at `high`**;

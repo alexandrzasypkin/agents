@@ -7,7 +7,8 @@ description: Deployment model selection. Apply when deploying a project.
 
 Pick by where the deploy trigger lives, not by a fixed tool:
 
-- **solo → cloud** (Cloudflare): direct deploy — `npm run ship`, `wrangler deploy`.
+- **solo → cloud/PaaS**: direct deploy by the platform CLI (`wrangler deploy`, `vercel deploy`, `flyctl deploy`) or the
+  project's deploy script.
 - **solo → own server**: bare git + `post-receive` hook. Push to a `--bare` repo on the
   server; the hook checks out the tree and restarts the service. Deploy = `git push`. The git
   remote goes through a **`~/.ssh/config` alias** (`git remote set-url origin <alias>:path/repo.git`),

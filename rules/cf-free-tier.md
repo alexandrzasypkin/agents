@@ -20,3 +20,8 @@ Before any design decision or code:
 Check per service: storage cap, request/op cap (day/month), Workers CPU time per request
 (critical for architecture), bandwidth/egress, free-vs-paid feature gates, upgrade triggers.
 The pattern choice (pre-signed URL vs worker proxy, etc.) depends on the actual limit — fetch first.
+
+## Limits are inputs, not a mandate
+Compare the ceiling to the actual or projected usage and put the paid plan's price next to it. Free or paid is the
+user's budget call, never a silent design constraint. (Incident: an architecture was rejected over a free-tier
+ceiling ~200× the project's traffic; the paid plan cost $5/mo.)
