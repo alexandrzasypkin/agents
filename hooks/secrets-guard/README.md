@@ -6,7 +6,7 @@ a blanket ban on touching secret files — the `secrets` rule explicitly sanctio
 the value.
 
 Secret files: `.env`, `.env.*` (except `*.example/.sample/.template`), `.dev.vars`, `.secrets`,
-`*.pem`, `id_rsa`/`id_ed25519`.
+`.agents-secrets`, `*.pem`, `id_rsa`/`id_ed25519` — and everything inside a folder of such a name (`.secrets/token`).
 
 ## What is blocked vs allowed
 
@@ -20,7 +20,12 @@ Secret files: `.env`, `.env.*` (except `*.example/.sample/.template`), `.dev.var
 | **ALLOW** — templates | `.env.example`, `.sample`, `.template`. |
 | **ALLOW** — a provably non-printing final stage | exit-code/count only (`grep -q`, `grep -c`) or key **NAMES** only (`cut -d= -f1`, `awk -F= '{print $1}'`) — checking *which* keys exist never prints a value. |
 
-Only the **final** pipeline stage matters — that is what returns to the agent.
+Only the **final** pipeline stage matters — that is what returns to the agent. Each command of a chain
+(`;`, `&&`, `||`, `&`, newline) is judged on its own, so `ls .env; cat .env` is denied. `2>/dev/null`,
+`2>&1` and `> /dev/stdout` are not a redirect to a file.
+
+**One exception:** a single call of `~/.agents/skills/secret-handoff/handoff.sh put|take|drop|list …`
+(it moves a value file to file, never printing it), with nothing chained to it.
 
 ## Why a whitelist, and why not "ask"
 
@@ -47,6 +52,7 @@ be undone. Hence: prove it safe (whitelist) or deny it.
 ## Scope / limits
 Path- and command-based, with a heuristic on the final pipeline stage. A secret pasted as a literal
 value into a tool arg is not caught here — the `secrets` rule + the git-quality-gate staged-secret
-scan cover commits.
+scan cover commits. Also not caught: a path built at run time, a copy under an ordinary name read later,
+`find -exec`, `git show`/`git diff` of a tracked secret file.
 
 - **kimi** → merge `kimi.toml` into the GLOBAL `~/.kimi-code/config.toml` (kimi has no project hooks). It is a dispatcher: runs this project's `.agents/hooks/secrets-guard/` copy if present, else no-op. Payload fields `Bash`/`tool_input.command|path` measured on kimi 2.6.2; kimi ignores "ask", so ask-style guards use `--deny`.

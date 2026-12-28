@@ -65,6 +65,12 @@ run "secrets block cat"     "$H/secrets-guard/guard.sh" --claude block2    '{"to
 run "secrets block read"    "$H/secrets-guard/guard.sh" --claude block2    '{"tool_name":"Read","tool_input":{"file_path":".env"}}'
 run "secrets allow ls"      "$H/secrets-guard/guard.sh" --claude allow     '{"tool_name":"Bash","tool_input":{"command":"ls -la .env"}}'
 run "secrets allow pipe"    "$H/secrets-guard/guard.sh" --claude allow     '{"tool_name":"Bash","tool_input":{"command":"grep ^KEY= .env | cut -d= -f2- | wrangler secret put X"}}'
+run "secrets block in folder" "$H/secrets-guard/guard.sh" --claude block2 '{"tool_name":"Read","tool_input":{"file_path":"/x/.secrets/token"}}'
+run "secrets block chain" "$H/secrets-guard/guard.sh" --claude block2 '{"tool_name":"Bash","tool_input":{"command":"ls .env; cat .env"}}'
+run "secrets block 2>" "$H/secrets-guard/guard.sh" --claude block2 '{"tool_name":"Bash","tool_input":{"command":"cat .env 2>/dev/null"}}'
+run "secrets block handoff chain" "$H/secrets-guard/guard.sh" --claude block2 '{"tool_name":"Bash","tool_input":{"command":"bash ~/.agents/skills/secret-handoff/handoff.sh list; cat .env"}}'
+run "secrets allow redirect" "$H/secrets-guard/guard.sh" --claude allow '{"tool_name":"Bash","tool_input":{"command":"grep ^KEY= .env > /tmp/x"}}'
+run "secrets allow chain" "$H/secrets-guard/guard.sh" --claude allow '{"tool_name":"Bash","tool_input":{"command":"chmod 600 .env && git status"}}'
 
 echo "---"
 echo "pass=$pass fail=$fail"
