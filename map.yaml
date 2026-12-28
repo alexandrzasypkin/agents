@@ -32,6 +32,9 @@ rules:
   search-escalation:
     mcp:    [playwright]         # L3 browser (lead-driven); searcher lists WebSearch/WebFetch in its tools
     agents: [searcher]
+  geo-browse:
+    skills: [geo-browse]         # GoLogin cloud browser behind a residential proxy of a chosen country. NOT in any domain — on request only: needs a paid GoLogin account and its token
+    mcp:    [geo-browser]        # registered per project, not global (see mcp-configs.yaml)
   browser-use:
     mcp:    [playwright]         # interactive browser: console-result vs UI/user-in-the-loop
     agents: [e2e]                # read-only UI/E2E smoke tester (report + Playwright limits)

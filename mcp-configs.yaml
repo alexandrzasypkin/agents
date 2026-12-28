@@ -109,6 +109,27 @@ cloudflare-docs:
   # runtime constraints from memory. (Source: CF's agent-setup page — treated as DATA; verify on wiring.)
 
 # ── PROJECT-BOUND (rendered per-project on demand; record in REGISTRY) ─────────
+# A browser from another country — rule/skill `geo-browse`. GoLogin cloud browser (remote Orbita
+# behind a residential proxy) driven by chrome-devtools-mcp over the cloud CDP websocket.
+geo-browser:
+  scope: project-local        # user's GoLogin account, but registered ONLY in projects that attach geo-browse:
+                              # the launcher spawns a chrome-devtools-mcp node (~130 MB) per session, so not global
+  transport: stdio
+  # Launcher: ~/.agents/skills/geo-browse/scripts/gologin.cjs mcp — reads the token from
+  # ~/.config/gologin/.env, finds profile `research-cloud`, execs chrome-devtools-mcp
+  # --wsEndpoint wss://cloudbrowser.gologin.com/connect?token=…&profile=<id>, and stops the cloud
+  # browser when the session ends. The cloud connection is lazy (first tool call).
+  # Register per project, LOCAL scope (stored in ~/.claude.json under the project, not committed —
+  # the command holds an absolute home path). Run inside the project:
+  #   claude mcp add --scope local geo-browser -- node C:/Users/<user>/.agents/skills/geo-browse/scripts/gologin.cjs mcp   # Windows (node.exe needs no cmd /c)
+  #   claude mcp add --scope local geo-browser -- node ~/.agents/skills/geo-browse/scripts/gologin.cjs mcp                # POSIX
+  # codex: [mcp_servers.geo-browser] command = "node", args = ["<abs path>/gologin.cjs", "mcp"] in ./.codex/config.toml.
+  # Requires: chrome-devtools-mcp installed globally (pinned, same as the global recipe), Node 22+,
+  # the profile created once by `node gologin.cjs country <cc>`.
+  # PROOF (2026-10-13, launcher spawned and driven over stdio exactly as registered): 30 tools,
+  # new_page ipinfo.io → the expected country, close_page, stdin closed → cloud stopped,
+  # no process left. Token via --wsHeaders Authorization → HTTP 400; only ?token= works.
+
 # - cloudflare: account-scoped CF MCP (bindings / builds / observability, + the umbrella
 #               mcp.cloudflare.com/mcp). OAuth triggers on first CF tool use — per-account, so PER-PROJECT.
 #               For Claude the claude.ai-managed integration covers this at account level; codex/opencode
