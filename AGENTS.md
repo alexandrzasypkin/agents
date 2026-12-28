@@ -106,6 +106,10 @@ they are NOT loaded every session. The canon carries only the triggers below.
 - **Library moved since the project's lock** (a rule / skill / agent / hook changed upstream, or an
   explicit "refresh") → `bootstrap.md` (refresh): 3-way merge on the lock commit, the wiring check,
   and the `AGENTS.md` self-reconcile — so the project stays current without any central roll-out.
+  **Check it yourself, in any harness:** on the first message of a session in an initialized project run
+  `~/.agents/scripts/drift-check.sh --brief` once (the lead only, not a subagent). It prints a line → put
+  that line and "refresh?" into your first answer, in the user's language, and go on with the task. Change
+  nothing without a "yes"; "no" → do not ask again this session. Silence → say nothing.
 
 ## The library `~/.agents/`
 

@@ -232,5 +232,8 @@ if [ "$fail" -ne 0 ]; then
   echo "git-quality-gate ($mode): FAILED - fix the above (use --no-verify only with an explicit reason)" >&2
   exit 2
 fi
+# Advisory only, never blocks: the project lags behind the library it was built from (bootstrap.md, refresh).
+drift="$HOME/.agents/scripts/drift-check.sh"
+[ "$mode" = commit ] && [ -f "$drift" ] && bash "$drift" --brief "$root" >&2 2>/dev/null
 echo "git-quality-gate ($mode): ok" >&2
 exit 0

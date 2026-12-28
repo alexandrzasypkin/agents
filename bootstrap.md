@@ -517,13 +517,16 @@ which knows its own deltas, runs the merge.
 
 **The CHANGED-file trigger.** The one-shot new-rule scan (`find`) catches rules ADDED to the library, never
 ones CHANGED after bootstrap — so projects silently drift (real: an outdated `project-docs` `type:`
-vocabulary lingered across projects). At session start, in the same one-shot spirit, diff the lock against
-HEAD: `git -C ~/.agents log --oneline <lock>..HEAD -- rules skills agents hooks`. Non-empty → surface
-"N library files changed since bootstrap: […]; refresh?" and reconcile each file the project HAS via the
-3-way merge above. An explicit user request does the same. Agents do NOT auto-refresh — this standing
-instruction is what makes them check. **Mechanized:** `scripts/drift-check.sh <project>` runs this
-lock↔HEAD diff AND flags base rules the project lost + base hooks left unwired (it caught
-`untrusted-content` + `no-git-add-all` in a live project); non-empty → exit 1 → refresh.
+vocabulary lingered across projects). So the canon has every agent run `scripts/drift-check.sh --brief` at
+session start and ask "refresh?"; the commit gate repeats the same line as a floor, whoever commits. Agents do
+NOT refresh without a "yes" (an explicit request is one). Then run `scripts/drift-check.sh` in full:
+- `[REFRESH]` — changed files the project HAS → the 3-way merge above;
+- `[NEW]` — skills / agents / hooks / rules its chain gained since the lock → deploy, or record in `REGISTRY.md`
+  why not (after the lock is bumped they are not offered again);
+- `[LOST]` / `[UNWIRED]` — base rules and hooks missing in the project → restore and wire;
+- `[NO BASE]` — built from another copy of the library → manual reconcile. If the project is also worked on from
+  that other machine, ask the owner first.
+Before the refresh commit run the project's own tests, before and after: a refresh must not break them.
 
 **The wiring check.** Conformance is not only content up-to-date — it is every agent-loaded artifact
 **wired** and every reference **valid**. A file diff never surfaces this: an artifact present but
