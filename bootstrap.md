@@ -28,7 +28,9 @@ When a new project is initialized:
 Result: the rule set = `base` ∪ the rules of the selected domains ∪ **condition-pulled** rules.
 A condition-pulled rule lives in `map.yaml` `rules:` but in no domain — it is pulled by a **survey
 answer or project detection**, not by a domain pick: `repo-collaboration` when the repo is shared
-(asked at survey), `delegation` / `astro` by detection. Two projects that select the same domains get
+(asked at survey), `delegation` / `astro` by detection. **Vendor stacks are domains of their own**: a `wrangler.*`
+file anywhere in the project → `cloudflare` (offer it at the survey; on a refresh ADD it to the lock's domains — until
+2026-12-28 these rules came with `web`/`devops`/`db` — and never drop the CF rules of such a project). Two projects that select the same domains get
 the same linters, formatters, hooks, and pipelines. Uniformity is delivered not by manual choice, but by
 the **link map** in the library.
 

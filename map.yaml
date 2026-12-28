@@ -80,12 +80,13 @@ base: [rule-format, env-setup, project-docs, proof-loop, secrets, untrusted-cont
 # Final rule set = base ∪ rules of the selected domains (union dedups shared rules).
 types:
   coding:   [quality-py, quality-js, quality-bash, quality-perl, quality-cpp, code-search, no-hardcode, code-review, user-docs, writing-style]
-  web:      [quality-js, css-practices, seo, cf-wrangler, cf-auth, edge-compat, cf-free-tier, i18n, no-hardcode, browser-use, user-docs, writing-style]
+  web:      [quality-js, css-practices, seo, i18n, no-hardcode, browser-use, user-docs, writing-style]
   research: [search-escalation, extract-docs, md2pdf, writing-style]
   office:   [md2pdf, extract-docs]
   data:     [viz-data, extract-docs, no-hardcode]
-  devops:   [deploy-models, shell-inline, cf-wrangler, cf-auth, sql-migrations, cf-free-tier, no-hardcode]
-  db:       [cf-wrangler, cf-auth, sql-migrations, cf-free-tier, no-hardcode]
+  devops:   [deploy-models, shell-inline, sql-migrations, no-hardcode]
+  db:       [sql-migrations, no-hardcode]
+  cloudflare: [cf-wrangler, cf-auth, cf-free-tier, edge-compat]   # vendor stack: pick when the project runs on Cloudflare
   content:  [seo, seo-analytics, md2pdf, writing-style, media, content-vault]
   design:   [media]   # CLI media (ffmpeg/imagemagick); AI-gen models resolved per project
   qa:       [browser-use]   # E2E/UI verification; proof-loop is in base
