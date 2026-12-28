@@ -23,16 +23,17 @@ import re
 import subprocess
 import sys
 import uuid
+from typing import NoReturn
 
 BOX_GIVEN = os.path.expanduser(os.environ.get("AGENTS_SECRETS_HOME") or "~/.agents-secrets")
 BOX = os.path.realpath(BOX_GIVEN)
 NAME = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 VAR = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 SAFE = ("example", "sample", "template")
-USAGE = __doc__.split("\n\n")[1]
+USAGE = (__doc__ or "").split("\n\n")[1]
 
 
-def fail(msg, code=1):
+def fail(msg, code=1) -> NoReturn:
     print(f"handoff: {msg}", file=sys.stderr)
     sys.exit(code)
 
@@ -203,7 +204,7 @@ def put(name, args):
         if args != ["--clipboard"]:
             fail(USAGE, 2)
         value, src = clipboard(), "the clipboard"
-        if not value.strip():
+        if not isinstance(value, str) or not value.strip():
             fail("the clipboard holds no text: copy the secret first")
         if len(value.encode("utf-8")) > 16384:
             fail("the clipboard holds more than 16 KB: not a single secret, refused")
