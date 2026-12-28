@@ -12,6 +12,8 @@ description: Handling secrets. Apply whenever a secret (key, token, password, cr
 - Never open a secret file with the `Read` tool — its values would enter your context/transcript.
   To use a value, pipe it (`grep ^KEY= … | cut -d= -f2- | …`); it must never appear in chat.
 - Shred temp files holding secrets (`shred -u`). After changing a secret — redeploy.
+- A secret crosses a project or agent-session boundary only through the `secret-handoff` skill (`put` by
+  the sender, `take` by the receiver): messages carry the parcel's name, never the value.
 
 [CRITICAL] Never put a secret value in chat, logs, commits, or error messages.
 
