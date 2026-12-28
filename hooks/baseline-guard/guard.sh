@@ -6,8 +6,17 @@
 # Arg `--deny`: hard-block instead (exit 2 + stderr) for an agent that ignores "ask" and honors
 # only a deny (kimi — measured; like opencode's plugin, which also cannot "ask").
 [ -n "${AGENTS_DEBUG:-}" ] && set -x
+run_python() {   # Windows: the first Python that RUNS (python3 there may be the Store stub), CR stripped
+  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) python3 "$@"; return ;; esac
+  local p
+  for p in "${AGENTS_PYTHON:-python3}" python3 python py; do
+    "$p" -c "" </dev/null >/dev/null 2>&1 || continue
+    PYTHONUTF8=1 "$p" "$@" | tr -d '\r'; return "${PIPESTATUS[0]}"
+  done
+  return 127
+}
 # shellcheck disable=SC2016  # the python program is single-quoted on purpose (no shell expansion)
-verdict="$(python3 -c '
+verdict="$(run_python -c '
 import sys,json,os,re
 HOME=os.path.expanduser("~"); LIB=os.path.realpath(HOME+"/.agents")
 try:
@@ -61,6 +70,7 @@ if isinstance(cmd,str) and cmd and LIB in cmd.replace("$HOME",HOME).replace("~",
         if any(under_lib(p) for p in paths if p): print("ASK"); sys.exit(0)
 print("ALLOW")
 ' 2>/dev/null)"
+[ -n "$verdict" ] || echo "baseline-guard: no working Python, the guard is OFF" >&2
 [ "$verdict" = ASK ] || exit 0
 reason="baseline-guard: this writes to the ~/.agents library (the shared baseline). Approve only if you intend a baseline change. Reading/copying FROM it is free."
 # --deny: hard block (exit 2 + stderr) for an agent that ignores "ask" (kimi / opencode).

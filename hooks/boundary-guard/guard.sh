@@ -7,8 +7,18 @@
 # No patterns.conf -> no-op.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; conf="$here/patterns.conf"
 [ -f "$conf" ] || exit 0
-path="$(python3 -c 'import json,sys;ti=json.load(sys.stdin).get("tool_input",{});print(ti.get("file_path") or ti.get("path") or "")' 2>/dev/null)" || exit 0
+run_python() {   # Windows: the first Python that RUNS (python3 there may be the Store stub), CR stripped
+  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) python3 "$@"; return ;; esac
+  local p
+  for p in "${AGENTS_PYTHON:-python3}" python3 python py; do
+    "$p" -c "" </dev/null >/dev/null 2>&1 || continue
+    PYTHONUTF8=1 "$p" "$@" | tr -d '\r'; return "${PIPESTATUS[0]}"
+  done
+  return 127
+}
+path="$(run_python -c 'import json,sys;ti=json.load(sys.stdin).get("tool_input",{});print(ti.get("file_path") or ti.get("path") or "")' 2>/dev/null)" || { echo "boundary-guard: no working Python, the guard is OFF" >&2; exit 0; }
 [ -n "$path" ] || exit 0
+path="${path//\\//}"   # Windows paths: patterns are written with /
 while IFS=$'\t' read -r pat reason; do
   case "$pat" in ''|\#*) continue;; esac
   if printf '%s' "$path" | grep -qE "$pat"; then

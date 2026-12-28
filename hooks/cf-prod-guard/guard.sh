@@ -4,7 +4,16 @@
 # EVERY matching call — so it gates only genuine MUTATIONS (rare, consequential), and lets read-only
 # prod ops through untouched (routine `d1 execute --remote "SELECT ..."` / `migrations list --remote`
 # no longer prompt). Default prod path is still CI (push -> .github/workflows/deploy.yml).
-cmd="$(python3 -c 'import json,sys;print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null)" || exit 0
+run_python() {   # Windows: the first Python that RUNS (python3 there may be the Store stub), CR stripped
+  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) python3 "$@"; return ;; esac
+  local p
+  for p in "${AGENTS_PYTHON:-python3}" python3 python py; do
+    "$p" -c "" </dev/null >/dev/null 2>&1 || continue
+    PYTHONUTF8=1 "$p" "$@" | tr -d '\r'; return "${PIPESTATUS[0]}"
+  done
+  return 127
+}
+cmd="$(run_python -c 'import json,sys;print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null)" || { echo "cf-prod-guard: no working Python, the guard is OFF" >&2; exit 0; }
 [ -n "$cmd" ] || exit 0
 
 mutating=no

@@ -16,8 +16,17 @@
 # Mode: --claude (exit 2 + stderr) | --codex (JSON deny). python3 absent -> fail-open (ALLOW).
 [ -n "${AGENTS_DEBUG:-}" ] && set -x   # opt-in trace: AGENTS_DEBUG=1
 mode="${1:---claude}"
+run_python() {   # Windows: the first Python that RUNS (python3 there may be the Store stub), CR stripped
+  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) python3 "$@"; return ;; esac
+  local p
+  for p in "${AGENTS_PYTHON:-python3}" python3 python py; do
+    "$p" -c "" </dev/null >/dev/null 2>&1 || continue
+    PYTHONUTF8=1 "$p" "$@" | tr -d '\r'; return "${PIPESTATUS[0]}"
+  done
+  return 127
+}
 # shellcheck disable=SC2016  # python body intentionally single-quoted — bash must NOT expand it.
-verdict="$(python3 -c '
+verdict="$(run_python -c '
 import sys, json, re, os
 try:
     d = json.load(sys.stdin)
@@ -67,6 +76,7 @@ if after_n > mx and after_n > before_n:
     print("DENY:%d:%d:%d" % (before_n, after_n, mx)); sys.exit(0)
 print("ALLOW")
 ' 2>/dev/null)"
+[ -n "$verdict" ] || echo "agents-md-guard: no working Python, the guard is OFF" >&2
 
 case "$verdict" in
   DENY:*)

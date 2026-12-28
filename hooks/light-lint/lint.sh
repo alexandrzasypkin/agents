@@ -5,6 +5,16 @@
 [ -n "${AGENTS_DEBUG:-}" ] && set -x   # opt-in trace: AGENTS_DEBUG=1
 have() { command -v "$1" >/dev/null 2>&1; }
 
+run_python() {   # Windows: the first Python that RUNS (python3 there may be the Store stub), CR stripped
+  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) python3 "$@"; return ;; esac
+  local p
+  for p in "${AGENTS_PYTHON:-python3}" python3 python py; do
+    "$p" -c "" </dev/null >/dev/null 2>&1 || continue
+    PYTHONUTF8=1 "$p" "$@" | tr -d '\r'; return "${PIPESTATUS[0]}"
+  done
+  return 127
+}
+
 lint_one() {
   [ -f "$1" ] || return 0
   case "$1" in
@@ -19,7 +29,7 @@ lint_one() {
 
 while IFS= read -r f; do
   [ -n "$f" ] && lint_one "$f"
-done < <(python3 -c '
+done < <(run_python -c '
 import sys,json,re
 try:
     d=json.load(sys.stdin)

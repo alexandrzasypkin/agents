@@ -188,6 +188,9 @@ if [ -f package.json ] && scoped '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '
   else pm=npm; fi
   have "$pm" || miss "$pm"
   if grep -q '"lint"' package.json && have "$pm"; then run "$pm" run lint
+  # Only where the project configured it: npx can find a stray eslint in its cache and fail the gate on it.
+  elif ! compgen -G 'eslint.config.*' >/dev/null && ! compgen -G '.eslintrc*' >/dev/null && ! grep -q '"eslintConfig"' package.json; then
+    echo "git-quality-gate: no ESLint config - eslint skipped" >&2
   elif npx --no-install eslint --version >/dev/null 2>&1; then run npx --no-install eslint .
   else miss eslint; fi
   if [ "$mode" = push ]; then

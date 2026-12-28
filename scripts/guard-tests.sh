@@ -72,6 +72,20 @@ run "secrets block handoff chain" "$H/secrets-guard/guard.sh" --claude block2 '{
 run "secrets allow redirect" "$H/secrets-guard/guard.sh" --claude allow '{"tool_name":"Bash","tool_input":{"command":"grep ^KEY= .env > /tmp/x"}}'
 run "secrets allow chain" "$H/secrets-guard/guard.sh" --claude allow '{"tool_name":"Bash","tool_input":{"command":"chmod 600 .env && git status"}}'
 
+echo "-- Windows Python (simulated: python3 is a dead stub, python answers with CRLF) --"
+W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
+printf '#!/bin/sh\nexit 49\n' > "$W/python3"
+printf '#!/bin/sh\n%s "$@" | sed "s/$/\r/"\n' "$(command -v python3)" > "$W/python"
+chmod +x "$W/python3" "$W/python"
+cp "$H/boundary-guard/guard.sh" "$W/guard.sh"; printf 'x/gen/\tgenerated\n' > "$W/patterns.conf"
+win() { local PATH="$W:$PATH" OSTYPE=msys; export PATH OSTYPE; run "$@"; }
+win "win secrets block"  "$H/secrets-guard/guard.sh"  --claude block2   '{"tool_name":"Read","tool_input":{"file_path":".env"}}'
+win "win secrets allow"  "$H/secrets-guard/guard.sh"  --claude allow    '{"tool_name":"Read","tool_input":{"file_path":"README.md"}}'
+win "win addall block"   "$H/no-git-add-all/guard.sh" --claude block2   '{"tool_name":"Bash","tool_input":{"command":"git add -A"}}'
+win "win baseline block" "$H/baseline-guard/guard.sh" -        blockask "{\"tool_name\":\"write\",\"tool_input\":{\"file_path\":\"$HOMEDIR/.agents/rules/x.md\"}}"
+win "win cf-prod ask"    "$H/cf-prod-guard/guard.sh"  -        blockask '{"tool_name":"Bash","tool_input":{"command":"wrangler deploy"}}'
+win "win boundary ask"   "$W/guard.sh"                -        blockask '{"tool_name":"Write","tool_input":{"file_path":"C:\\x\\gen\\a.ts"}}'
+
 echo "---"
 echo "pass=$pass fail=$fail"
 [ "$fail" -eq 0 ] || exit 1

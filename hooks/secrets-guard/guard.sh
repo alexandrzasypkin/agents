@@ -14,8 +14,17 @@
 # *.example/.sample/.template are always allowed (templates). python3 absent -> fail-open.
 [ -n "${AGENTS_DEBUG:-}" ] && set -x   # opt-in trace: AGENTS_DEBUG=1
 mode="${1:---claude}"
+run_python() {   # Windows: the first Python that RUNS (python3 there may be the Store stub), CR stripped
+  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) python3 "$@"; return ;; esac
+  local p
+  for p in "${AGENTS_PYTHON:-python3}" python3 python py; do
+    "$p" -c "" </dev/null >/dev/null 2>&1 || continue
+    PYTHONUTF8=1 "$p" "$@" | tr -d '\r'; return "${PIPESTATUS[0]}"
+  done
+  return 127
+}
 # shellcheck disable=SC2016  # the python body is intentionally single-quoted — bash must NOT expand $1/$2 etc.
-verdict="$(python3 -c '
+verdict="$(run_python -c '
 import sys, json, re, os
 try:
     d = json.load(sys.stdin)
@@ -96,6 +105,7 @@ if cmd and not handoff(cmd) and any(has_secret(x) and prints(x) for x in segment
 
 print("ALLOW")
 ' 2>/dev/null)"
+[ -n "$verdict" ] || echo "secrets-guard: no working Python, the guard is OFF" >&2
 
 case "$verdict" in
   DENY_FILE)   msg="secrets-guard: a secret file may not be opened/written with a file tool (the value would enter the transcript). Use it through a pipe instead: grep '^KEY=' <file> | cut -d= -f2- | <consumer>. See the secrets rule." ;;

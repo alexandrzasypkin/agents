@@ -6,6 +6,16 @@
 # doc metadata is advisory). Target: frontmatter on every doc + ADR.
 [ -n "${AGENTS_DEBUG:-}" ] && set -x   # opt-in trace: AGENTS_DEBUG=1
 
+run_python() {   # Windows: the first Python that RUNS (python3 there may be the Store stub), CR stripped
+  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) python3 "$@"; return ;; esac
+  local p
+  for p in "${AGENTS_PYTHON:-python3}" python3 python py; do
+    "$p" -c "" </dev/null >/dev/null 2>&1 || continue
+    PYTHONUTF8=1 "$p" "$@" | tr -d '\r'; return "${PIPESTATUS[0]}"
+  done
+  return 127
+}
+
 check_one() {
   f="$1"
   [ -f "$f" ] || return 0
@@ -33,7 +43,7 @@ check_one() {
 
 while IFS= read -r f; do
   [ -n "$f" ] && check_one "$f"
-done < <(python3 -c '
+done < <(run_python -c '
 import sys,json,re
 try:
     d=json.load(sys.stdin)
