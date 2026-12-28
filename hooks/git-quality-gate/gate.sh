@@ -65,14 +65,14 @@ fi
 # push dies with SIGPIPE (141) and sends nothing while the gate still prints "ok" (a silent no-push).
 # The upstream range is robust and transport-independent. Cost: a push of a non-current branch or an
 # explicit refspec is scoped by the CURRENT branch's upstream — conservative (an extra full gate, never
-# a skip). Incident: 301 (2026-08-25), reproduced two-sided on a real ssh repo.
+# a skip). Incident: 2026-08-25, reproduced two-sided on a real ssh repo.
 push_range=""
 if [ "$mode" = push ]; then
   # Scope = what this push changes vs what the TARGET REMOTE already has. git passes the pre-push hook
   # the pushed remote's NAME as argv[1] — here $2, after the `push` mode arg (the pre-push wrapper
   # forwards "$@"). Use it: a multi-remote repo pushes to a remote that is NOT the current branch's
   # @{u}, and scoping by @{u} then drags a stale unrelated remote's history and FALSE-BLOCKS. argv is
-  # SAFE to read — the stdin ban (incident 301: consuming the pre-push ref list breaks ssh-push with
+  # SAFE to read — the stdin ban (incident: consuming the pre-push ref list breaks ssh-push with
   # SIGPIPE) is ONLY about STDIN, never argv.
   #   base = refs/remotes/<remote>/<current-branch> if it resolves to a real commit OBJECT; else @{u};
   #   else the whole tree. `cat-file -e` (not rev-parse --verify, which accepts any well-formed sha)
@@ -80,8 +80,8 @@ if [ "$mode" = push ]; then
   # Residual: an explicit refspec-rename (`git push <remote> local:other`) is scoped by the CURRENT
   # branch's tracking ref, not `other` — argv does not carry the receiving ref (only stdin does, which
   # we must not read). That can mis-scope; it degrades to "caught by the next normal push", not a
-  # permanent miss. Incidents: 301 (stdin/ssh, 2026-08-25), booking (dangling base 2026-08-25;
-  # multi-remote base 2026-08-27).
+  # permanent miss. Incidents: stdin/ssh 2026-08-25, dangling base 2026-08-25,
+  # multi-remote base 2026-08-27.
   remote="${2:-}"; branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null)"; base=""
   if [ -n "$remote" ] && [ -n "$branch" ] \
      && git cat-file -e "refs/remotes/$remote/$branch^{commit}" 2>/dev/null; then
@@ -96,7 +96,7 @@ if [ "$mode" = push ]; then
   # NOTHING (the "failure looks like success" class again). So RECORD the first invocation's scope (keyed
   # by HEAD, one line in $GIT_DIR, never committed) and REUSE it for the sibling URLs; with no usable
   # record an empty range falls through to the whole tree, never a skip. Keyed by HEAD, a stale record
-  # can only WIDEN the range (extra checks), never narrow it. Incident: 301 (2026-08-31, github +
+  # can only WIDEN the range (extra checks), never narrow it. Incident: 2026-08-31 (github +
   # self-hosted mirror). Verified via a real two-URL push.
   head_sha="$(git rev-parse HEAD 2>/dev/null)"
   memo="$(git rev-parse --git-dir)/git-quality-gate.push-scope"

@@ -94,7 +94,7 @@ incident lost a project's REGISTRY on a machine change exactly this way.
   (step-by-step ops procedure) · `guide` (role how-to) · `decision` (ADR / manifest) · `research` ·
   `report` (delivered findings / analysis / status for a client or stakeholder audience) · `note` · `plan`.
   A `docs-frontmatter` PostToolUse hook *reminds* when a `docs/*.md` is saved without it (a nudge, not a
-  gate). Model to copy: `task_center/docs` (frontmatter on every doc + ADR). **Filenames — kebab-case.**
+  gate). Target: frontmatter on every doc + ADR. **Filenames — kebab-case.**
 - **Links — standard Markdown relative links** `[text](path.md)` (portable, render on GitHub, exact path).
   NOT `[[wiki-links]]` (Obsidian-only — plain text on GitHub) unless the project actually runs Obsidian.
   A link to a file that no longer exists is a **dangling** reference — mechanically checkable (`docmap

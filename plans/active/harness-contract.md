@@ -260,7 +260,7 @@ A harness agent that finds itself missing from `harnesses.yaml` (or a new projec
 3. **Live approval prompt** for opencode `boundary-guard` / `cf-prod-guard` in the TUI (headless `opencode run`
    auto-rejects an ask, so the real prompt was never seen).
 4. **Live-test the remaining project plugins** (`agents-md-guard`, `docs-frontmatter`, `light-lint`: unit-tested only) on a
-   real project, e.g. `~/git/testagent`.
+   real project.
 5. **Canary auto-trigger**: today run by hand / at bootstrap init+refresh; optionally a SessionStart hook calling `canary.sh check`.
 6. **Floor check**: verify the git-hooks + CI backstop catches violations with no agent at all (the only guard for qwen-code).
 7. `harnesses.yaml` format vs a Markdown contract; where the catalog index lives in canon.

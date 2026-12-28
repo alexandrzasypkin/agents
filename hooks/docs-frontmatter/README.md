@@ -7,13 +7,13 @@ type/tags/status"); this hook *reminds* the moment a doc is saved without it. It
 always exits 0, never blocks an edit (doc metadata is advisory, not a hard invariant).
 
 **Why it exists.** Adoption was found to track doc *age*, not discipline: projects born before
-the convention (booking, casino-platform, 301, …) sit at 0% frontmatter, while `task_center`
-(written after) is 100% incl. ADRs. Nothing surfaced a missing header at write time, so old
+the convention sit at 0% frontmatter, while one
+written after it is 100% incl. ADRs. Nothing surfaced a missing header at write time, so old
 bases never got retrofitted one doc at a time. This hook closes that gap going forward.
 
 Scope: only `*.md` inside a `docs/` folder; the copied library layer (`.agents/**`) is skipped
 (those carry their own `rule-format` frontmatter). Warns when the block is absent, or present but
-missing a required key. **Model to copy: `task_center/docs`** (frontmatter on every doc + ADR).
+missing a required key. **Target: frontmatter on every doc + ADR.**
 
 ## Per-agent install (bootstrap, step 4 — config assembly)
 - **Claude** → merge `claude.json` into `./.claude/settings.json` (`hooks.PostToolUse`) — the

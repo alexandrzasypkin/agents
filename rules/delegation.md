@@ -16,7 +16,7 @@ Do NOT use this on small or medium projects — one agent is simpler and cheaper
 2. **Measured single-agent pain** — one agent overflows its context, confuses modules, or keeps
    full-scanning because it cannot hold the whole tree.
 
-Both must hold. Lines of code are only a rough hint (~50K+ LOC, e.g. 301 = 4 workers / 150K LOC) —
+Both must hold. Lines of code are only a rough hint (~50K+ LOC, e.g. one project = 4 workers / 150K LOC) —
 LOC alone does **not** make a project large, and a big-but-single-concern repo stays single-agent.
 
 ## Spawn only what needs isolation (Skill / Hook / Subagent)

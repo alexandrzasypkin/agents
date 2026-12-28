@@ -3,7 +3,7 @@
 # `docs/` tree carries the project-docs frontmatter (type/status/tags/project). Reads the
 # tool-call JSON on stdin, inspects changed `docs/**.md` files, warns on stderr, ALWAYS
 # exits 0 (a nudge, not a gate — "a rule asks, a hook guarantees" only for hard invariants;
-# doc metadata is advisory). Model to copy: task_center/docs (frontmatter on every doc + ADR).
+# doc metadata is advisory). Target: frontmatter on every doc + ADR.
 [ -n "${AGENTS_DEBUG:-}" ] && set -x   # opt-in trace: AGENTS_DEBUG=1
 
 check_one() {
@@ -18,7 +18,7 @@ check_one() {
   # first non-blank line must open a YAML frontmatter block
   first=$(grep -m1 -v '^[[:space:]]*$' "$f" 2>/dev/null)
   if [ "$first" != "---" ]; then
-    echo "docs-frontmatter: $f — no YAML frontmatter. Add type/status/tags/project so docs are filterable by metadata (project-docs rule; model: task_center/docs)." >&2
+    echo "docs-frontmatter: $f — no YAML frontmatter. Add type/status/tags/project so docs are filterable by metadata (project-docs rule)." >&2
     return 0
   fi
   # extract the block between the first two --- fences and check the required keys
