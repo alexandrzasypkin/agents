@@ -39,6 +39,8 @@ rules:
   deploy-models:
     skills: [remote-tmux-ops, deploy-verify, fastapi-scaffold]   # service lifecycle: scaffold, deploy+verify, remote ops
 
+  shell-inline:      {skills: [remote-tmux-ops]}   # code goes in a file, not through shell quotes; matters most across ssh/tmux layers
+
   # --- living (extend via self-config, do not freeze) ---
   css-practices:     {}
   seo:               {}
@@ -78,7 +80,7 @@ types:
   research: [search-escalation, extract-docs, md2pdf, writing-style]
   office:   [md2pdf, extract-docs]
   data:     [viz-data, extract-docs, no-hardcode]
-  devops:   [deploy-models, cf-wrangler, cf-auth, sql-migrations, cf-free-tier, no-hardcode]
+  devops:   [deploy-models, shell-inline, cf-wrangler, cf-auth, sql-migrations, cf-free-tier, no-hardcode]
   db:       [cf-wrangler, cf-auth, sql-migrations, cf-free-tier, no-hardcode]
   content:  [seo, seo-analytics, md2pdf, writing-style, media, content-vault]
   design:   [media]   # CLI media (ffmpeg/imagemagick); AI-gen models resolved per project

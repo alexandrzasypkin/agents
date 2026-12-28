@@ -72,8 +72,14 @@ ssh <host> "tmux send-keys -t <session>:<window>.<pane> C-u"
   Never report a remote submit as done on the `send-keys` exit code alone.
 - Before sending into a reused pane: send `C-u`, then `capture-pane` to confirm the prompt state.
 - Single-quote the payload only when it contains no single quotes. If it contains quotes,
-  `$`, backticks, regex/sed, JSON, or substitutions — avoid inline quoting: put it in a
-  script/file, or run it directly via `ssh <host> '<command>'` when tmux interaction isn't needed.
+  `$`, backticks, regex/sed, JSON, or substitutions — send it as a file (rule `shell-inline`), so only one
+  short line goes through the quoting layers:
+  ```bash
+  scp job.sh <host>:job.sh
+  ssh <host> "tmux send-keys -t <session>:<window>.<pane> 'bash ~/job.sh' C-m"
+  ssh <host> "rm job.sh"     # after it has finished
+  ```
+  When tmux interaction isn't needed: `ssh <host> 'bash -s' < job.sh`.
 
 [CRITICAL] Never send secrets via `send-keys` — tmux scrollback is persistent; treat any
 pasted secret as exposed. (See the `secrets` rule.)
